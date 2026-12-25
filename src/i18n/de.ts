@@ -31,6 +31,42 @@ export const de: Translation = {
         text: "Drucke den Plan mit dem Maß jedes Zuschnitts und nimm ihn mit in den Raum.",
       },
     ],
+    patterns: {
+      title: "Verlegemuster im Vergleich",
+      text: "Jedes Muster in derselben Terrakotta-Optik. Im Editor wechselst du mit einem Klick.",
+      items: [
+        {
+          image: "/tile-pattern-straight.webp",
+          name: "Kreuzfuge",
+          alt: "Terrakottafliesen im Kreuzverband mit durchgehenden Fugen",
+          text: "Fliese an Fliese mit durchgehenden Fugen. Schnell verlegt und mit wenig Zuschnitt in rechteckigen Räumen.",
+        },
+        {
+          image: "/tile-pattern-brick-rows.webp",
+          name: "Halbverband quer",
+          alt: "Terrakottafliesen im Halbverband, reihenweise um eine halbe Fliese versetzt",
+          text: "Jede Reihe ist um eine halbe Fliese versetzt. Das Reststück an der Wand beginnt oft die nächste Reihe.",
+        },
+        {
+          image: "/tile-pattern-brick-columns.webp",
+          name: "Halbverband längs",
+          alt: "Terrakottafliesen im Halbverband, spaltenweise um eine halbe Fliese versetzt",
+          text: "Derselbe Versatz um 90 Grad gedreht, für Fugen, die von dir weg laufen.",
+        },
+        {
+          image: "/tile-pattern-random-offset.webp",
+          name: "Wilder Verband",
+          alt: "Terrakottafliesen im wilden Verband mit unregelmäßigem Versatz",
+          text: "Jede Reihe beginnt woanders, wie bei Dielen. Die Fugen benachbarter Reihen halten Abstand.",
+        },
+        {
+          image: "/tile-pattern-diagonal.webp",
+          name: "Diagonal",
+          alt: "Quadratische Terrakottafliesen diagonal im 45-Grad-Winkel verlegt",
+          text: "Fliesen im 45-Grad-Winkel zur Wand. Kaschiert schiefe Wände, braucht aber mehr Zuschnitte.",
+        },
+      ],
+    },
     print: {
       title: "Verlegeplan im Maßstab drucken",
       text: "Nimm den Plan als A4-Seite oder PDF mit in den Raum. Auf jeder geschnittenen Fliese steht ihr Maß, und die 3D-Ansicht kommt auf Wunsch als zweite Seite dazu.",

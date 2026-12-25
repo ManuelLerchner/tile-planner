@@ -6,12 +6,22 @@
     <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-planner-3d.jpg</image:loc></image:image>
     <image:image><image:loc>https://tile-planner.manuellerchner.de/fliesen-verlegeplan-drucken.webp</image:loc></image:image>
     <image:image><image:loc>https://tile-planner.manuellerchner.de/terrakotta-fliesen-3d-ansicht.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-pattern-straight.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-pattern-brick-rows.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-pattern-brick-columns.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-pattern-random-offset.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-pattern-diagonal.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://tile-planner.manuellerchner.de/en/tile-planner</loc>
     <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-planner-3d.jpg</image:loc></image:image>
     <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-layout-plan-print.webp</image:loc></image:image>
     <image:image><image:loc>https://tile-planner.manuellerchner.de/terracotta-tile-3d-view-print.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-pattern-straight.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-pattern-brick-rows.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-pattern-brick-columns.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-pattern-random-offset.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-pattern-diagonal.webp</image:loc></image:image>
   </url>
   <url><loc>https://tile-planner.manuellerchner.de/demo/bathroom</loc></url>
   <url><loc>https://tile-planner.manuellerchner.de/demo/kitchen</loc></url>
