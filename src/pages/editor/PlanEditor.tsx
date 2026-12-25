@@ -7,7 +7,6 @@ import {
   useState,
 } from "react";
 import { ReactP5Wrapper } from "react-p5-wrapper";
-import { useReactToPrint } from "react-to-print";
 import HelpModal from "../../components/HelpModal";
 import { InteractTool, Tools } from "../../types/InteractMode";
 import { MarkerMode } from "../../types/MarkerMode";
@@ -19,6 +18,7 @@ import { findBestOffset } from "./TilePlanner/layout/optimize";
 import { TilePlanner } from "./TilePlanner/TilePlanner";
 import CutPlanPanel from "./layout/CutPlanPanel";
 import EditorLayout from "./layout/EditorLayout";
+import PrintDialog from "./print/PrintDialog";
 
 const AUTOSAVE_MS = 20000;
 
@@ -46,8 +46,7 @@ export default function PlanEditor({
     JSON.parse(JSON.stringify(initialPlan))
   );
   const [showHelp, setShowHelp] = useState(false);
-  const sketchRef = useRef<HTMLDivElement>(null);
-  const print = useReactToPrint({ content: () => sketchRef.current });
+  const [showPrint, setShowPrint] = useState(false);
   const [showCutPlan, setShowCutPlan] = useState(
     // On a phone it would take the space the plan needs.
     () => window.matchMedia("(min-width: 768px)").matches
@@ -100,7 +99,7 @@ export default function PlanEditor({
       setDrawLength={setDrawLength}
       markerMode={markerMode}
       setMarkerMode={setMarkerMode}
-      onPrint={print}
+      onPrint={() => setShowPrint(true)}
       onEditDetails={onEditDetails}
       setShowHelp={setShowHelp}
       showCutPlan={showCutPlan}
@@ -124,34 +123,36 @@ export default function PlanEditor({
       }
     >
       {showHelp && <HelpModal setShowHelp={setShowHelp} />}
+      {showPrint && (
+        <PrintDialog
+          name={name}
+          description={description}
+          plan={plan}
+          rooms={rooms}
+          layout={layout}
+          cutPlan={cutPlan}
+          onClose={() => setShowPrint(false)}
+        />
+      )}
 
       <div
         id="sketch-window"
-        ref={sketchRef}
         className="h-full"
         onContextMenu={(e) => e.preventDefault()}
       >
-        <div className="hidden print:block p-4 text-center">
-          <h1 className="text-4xl mb-4">
-            {name} - {new Date().toLocaleDateString()}
-          </h1>
-          <p className="text-2xl">{description}</p>
-        </div>
-        <div className="print:contrast-200 print:invert print:mt-4">
-          <ReactP5Wrapper
-            sketch={TilePlanner}
-            drawLength={drawLength}
-            tileDims={plan.tileDims}
-            tool={interactTool.name}
-            mesh={plan.mesh}
-            tileOffset={plan.tileOffset}
-            tileMode={plan.tileMode}
-            grout={plan.grout}
-            narrowLimit={narrowLimit}
-            markerMode={markerMode}
-            onPlanChange={change}
-          />
-        </div>
+        <ReactP5Wrapper
+          sketch={TilePlanner}
+          drawLength={drawLength}
+          tileDims={plan.tileDims}
+          tool={interactTool.name}
+          mesh={plan.mesh}
+          tileOffset={plan.tileOffset}
+          tileMode={plan.tileMode}
+          grout={plan.grout}
+          narrowLimit={narrowLimit}
+          markerMode={markerMode}
+          onPlanChange={change}
+        />
       </div>
     </EditorLayout>
   );
