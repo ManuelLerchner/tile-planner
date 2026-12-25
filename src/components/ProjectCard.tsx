@@ -3,6 +3,9 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageProvider";
 import { Project } from "../types/Project";
+import { planFromRow } from "../database/drawingRow";
+import { roomsFromMesh } from "../pages/editor/TilePlanner/data/rooms";
+import PlanThumbnail from "./PlanThumbnail";
 import EditProjectModal from "./EditProjectModal";
 
 export default function ProjectCard({
@@ -14,6 +17,14 @@ export default function ProjectCard({
 }) {
   const navigate = useNavigate();
   const { language, t } = useLanguage();
+  const plan = project.drawings && planFromRow(project.drawings);
+  const rooms = plan
+    ? roomsFromMesh(plan.mesh).filter((room) => room.length > 2)
+    : [];
+  const date = new Date(project.created_at).toLocaleDateString(
+    language === "de" ? "de-DE" : "en-GB",
+    { year: "numeric", month: "short", day: "numeric" }
+  );
   const [showEdit, setShowEdit] = React.useState(false);
 
   return (
@@ -30,37 +41,27 @@ export default function ProjectCard({
         className="w-72 bg-slate-800 rounded-xl border border-slate-700 hover:border-slate-500 shadow-xl cursor-pointer hover:scale-[102%] transition-all duration-150 overflow-hidden"
         onClick={() => navigate("/editor/" + project.id)}
       >
-        <div className="relative">
-          {project.thumbnail ? (
-            <img
-              className="w-full h-44 object-cover"
-              src={project.thumbnail}
-              alt={project.name}
+        <div className="h-44 bg-slate-900/60">
+          {plan && rooms.length > 0 ? (
+            <PlanThumbnail
+              rooms={rooms}
+              plan={plan}
+              label={project.name}
+              className="w-full h-full p-4"
             />
           ) : (
-            <div className="w-full h-44 bg-slate-700 flex items-center justify-center">
-              <span className="text-4xl text-slate-500">📁</span>
-            </div>
+            <p className="h-full flex items-center justify-center text-sm text-slate-400">
+              {t.dashboard.noRoom}
+            </p>
           )}
-          <div className="absolute bottom-2 right-2">
-            <span className="bg-black/50 text-slate-300 text-xs px-2 py-1 rounded-md backdrop-blur-sm">
-              {new Date(project.created_at).toLocaleDateString(language === "de" ? "de-DE" : "en-GB", {
-                year: "numeric",
-                month: "short",
-                day: "numeric",
-              })}
-            </span>
-          </div>
         </div>
 
         <div className="px-4 py-3 flex items-center justify-between">
           <div className="min-w-0">
             <h2 className="text-white font-semibold truncate">{project.name}</h2>
-            {project.description && (
-              <p className="text-slate-400 text-sm truncate mt-0.5">
-                {project.description}
-              </p>
-            )}
+            <p className="text-slate-400 text-sm truncate mt-0.5">
+              {[date, project.description].filter(Boolean).join(" · ")}
+            </p>
           </div>
           <button
             aria-label={t.project.edit}

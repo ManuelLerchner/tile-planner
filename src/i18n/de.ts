@@ -10,11 +10,13 @@ export const de: Translation = {
   dashboard: {
     pageTitle: "Projekte | Tile Planner",
     heading: (name) => `Projekte von ${name}`,
-    recent: "Letzte Projekte",
-    loadMore: "Mehr laden",
     empty: "Du hast noch keine Projekte.",
+    loadError: "Deine Projekte konnten nicht geladen werden.",
+    retry: "Nochmal versuchen",
     signOut: "Abmelden",
     newProject: "Neues Projekt",
+    newProjectText: "Raum zeichnen, Fliesen planen",
+    noRoom: "Noch kein Raum gezeichnet",
     createText: "Neues Projekt anlegen",
   },
   project: {
