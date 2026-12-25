@@ -5,7 +5,7 @@ import { useLanguage } from "../i18n/LanguageProvider";
 import { Project } from "../types/Project";
 import { planFromRow } from "../database/drawingRow";
 import { roomsFromMesh } from "../pages/editor/TilePlanner/data/rooms";
-import PlanThumbnail from "./PlanThumbnail";
+import PlanPreview from "./PlanPreview";
 import EditProjectModal from "./EditProjectModal";
 
 export default function ProjectCard({
@@ -43,12 +43,7 @@ export default function ProjectCard({
       >
         <div className="h-44 bg-slate-900/60">
           {plan && rooms.length > 0 ? (
-            <PlanThumbnail
-              rooms={rooms}
-              plan={plan}
-              label={project.name}
-              className="w-full h-full p-4"
-            />
+            <PlanPreview rooms={rooms} plan={plan} label={project.name} />
           ) : (
             <p className="h-full flex items-center justify-center text-sm text-slate-400">
               {t.dashboard.noRoom}

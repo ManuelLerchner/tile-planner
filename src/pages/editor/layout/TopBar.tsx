@@ -4,6 +4,8 @@ import { useLanguage } from "../../../i18n/LanguageProvider";
 import HomeIcon from "@mui/icons-material/Home";
 import LocalPrintshopIcon from "@mui/icons-material/LocalPrintshop";
 import ContentCutIcon from "@mui/icons-material/ContentCut";
+import GridOnIcon from "@mui/icons-material/GridOn";
+import ViewInArIcon from "@mui/icons-material/ViewInAr";
 import SaveIcon from "@mui/icons-material/Save";
 import HelpIcon from "@mui/icons-material/Help";
 import { Edit } from "@mui/icons-material";
@@ -14,6 +16,8 @@ export default function TopBar({
   onPrint,
   onEditDetails,
   setShowHelp,
+  show3D,
+  setShow3D,
   showCutPlan,
   setShowCutPlan,
   save,
@@ -22,6 +26,8 @@ export default function TopBar({
   showSiteLinks: boolean;
   onPrint: () => void;
   onEditDetails?: () => void;
+  show3D: boolean;
+  setShow3D: (show: boolean) => void;
   showCutPlan: boolean;
   setShowCutPlan: (show: boolean) => void;
   setShowHelp: React.Dispatch<React.SetStateAction<boolean>>;
@@ -75,6 +81,17 @@ export default function TopBar({
       </div>
 
       <div className="flex items-center gap-3 md:gap-6">
+        <Action
+          icon={
+            show3D ? (
+              <GridOnIcon style={{ fontSize: "1.5rem" }} />
+            ) : (
+              <ViewInArIcon style={{ fontSize: "1.5rem" }} />
+            )
+          }
+          label={show3D ? t.editor.view2D : t.editor.view3D}
+          onClick={() => setShow3D(!show3D)}
+        />
         <Action
           icon={<ContentCutIcon style={{ fontSize: "1.5rem" }} />}
           label={t.editor.cutPlan}
