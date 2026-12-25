@@ -91,6 +91,19 @@ export default function Landing({ lang }: { lang: Language }) {
         </section>
 
         <section className="py-10">
+          <h2 className="text-2xl font-semibold mb-6">{text.stepsTitle}</h2>
+          <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {text.steps.map((step, i) => (
+              <li key={step.title}>
+                <span className="text-teal-400 font-bold">{i + 1}</span>
+                <h3 className="font-semibold mt-1 mb-1">{step.title}</h3>
+                <p className="text-sm text-slate-300">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="py-10">
           <h2 className="text-2xl font-semibold mb-2">{text.print.title}</h2>
           <p className="text-slate-300 mb-6 max-w-2xl">{text.print.text}</p>
           <div className="grid md:grid-cols-2 gap-6">
