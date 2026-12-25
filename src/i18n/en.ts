@@ -29,6 +29,42 @@ export const en = {
         text: "Print the plan with the size of every cut and take it to the room.",
       },
     ],
+    patterns: {
+      title: "Tile patterns compared",
+      text: "Every pattern in the same terracotta look. Switch between them in the editor with one click.",
+      items: [
+        {
+          image: "/tile-pattern-straight.webp",
+          name: "Straight",
+          alt: "Terracotta floor tiles in a straight grid",
+          text: "Tiles in line, joints forming a cross. Quick to lay, and few cuts in rectangular rooms.",
+        },
+        {
+          image: "/tile-pattern-brick-rows.webp",
+          name: "Brick, rows",
+          alt: "Terracotta floor tiles in a half-offset brick pattern, in rows",
+          text: "Every row moves by half a tile. The offcut at one wall often starts the next row.",
+        },
+        {
+          image: "/tile-pattern-brick-columns.webp",
+          name: "Brick, columns",
+          alt: "Terracotta floor tiles in a half-offset brick pattern, in columns",
+          text: "The same offset turned by 90 degrees, for joints that run away from you.",
+        },
+        {
+          image: "/tile-pattern-random-offset.webp",
+          name: "Random offset",
+          alt: "Terracotta floor tiles with a random offset from row to row",
+          text: "Every row starts somewhere else, like floorboards. Joints of neighbouring rows stay apart.",
+        },
+        {
+          image: "/tile-pattern-diagonal.webp",
+          name: "Diagonal",
+          alt: "Square terracotta floor tiles laid diagonally at 45 degrees",
+          text: "Tiles at 45 degrees to the wall. Hides walls that are out of square, but needs more cuts.",
+        },
+      ],
+    },
     print: {
       title: "Print your tile layout to scale",
       text: "Take the plan to the room as an A4 page or PDF. Every cut tile carries its size, and the 3D view can be added as a second page.",

@@ -104,6 +104,29 @@ export default function Landing({ lang }: { lang: Language }) {
         </section>
 
         <section className="py-10">
+          <h2 className="text-2xl font-semibold mb-2">{text.patterns.title}</h2>
+          <p className="text-slate-300 mb-6 max-w-2xl">{text.patterns.text}</p>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {text.patterns.items.map(({ image, name, alt, text }) => (
+              <figure key={image}>
+                <img
+                  src={image}
+                  alt={alt}
+                  width={1200}
+                  height={900}
+                  loading="lazy"
+                  className="rounded-lg w-full h-auto"
+                />
+                <figcaption className="mt-3">
+                  <h3 className="font-semibold">{name}</h3>
+                  <p className="text-sm text-slate-300">{text}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        <section className="py-10">
           <h2 className="text-2xl font-semibold mb-2">{text.print.title}</h2>
           <p className="text-slate-300 mb-6 max-w-2xl">{text.print.text}</p>
           <div className="grid md:grid-cols-2 gap-6">
