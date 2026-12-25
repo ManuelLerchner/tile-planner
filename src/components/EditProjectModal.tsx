@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../database/subabaseClient";
+import { useLanguage } from "../i18n/LanguageProvider";
 import { useAuth } from "../hooks/useAuth";
 
 export default function EditProjectModal({
@@ -10,9 +11,10 @@ export default function EditProjectModal({
 }: {
   projectId: string;
   setShowEdit: React.Dispatch<React.SetStateAction<boolean>>;
-  onEdit: () => void;
+  onEdit: (name: string, description: string) => void;
 }) {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [projectName, setProjectName] = useState("");
   const [projectDescription, setProjectDescription] = useState("");
@@ -49,7 +51,7 @@ export default function EditProjectModal({
 
   const submit = async () => {
     if (projectName === "") {
-      alert("Please enter a project name");
+      alert(t.project.nameRequired);
       return;
     }
 
@@ -64,7 +66,7 @@ export default function EditProjectModal({
     }
 
     setShowEdit(false);
-    onEdit();
+    onEdit(projectName, projectDescription);
   };
 
   return (
@@ -77,28 +79,28 @@ export default function EditProjectModal({
         className="bg-slate-800 text-white rounded-xl p-6 w-96 shadow-2xl border border-slate-700"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="text-lg font-semibold mb-4">Edit project</h3>
+        <h3 className="text-lg font-semibold mb-4">{t.project.edit}</h3>
 
         <div className="flex flex-col gap-3">
           <label className="text-sm text-slate-300" htmlFor="editName">
-            Project Name
+            {t.project.name}
           </label>
           <input
             id="editName"
             type="text"
             className="rounded-lg px-3 py-2 bg-slate-700 border border-slate-600 placeholder:text-slate-500 text-white focus:outline-none focus:ring-2 focus:ring-teal-500"
-            placeholder="Project Name"
+            placeholder={t.project.name}
             value={projectName}
             onChange={(e) => setProjectName(e.target.value)}
           />
 
           <label className="text-sm text-slate-300" htmlFor="editDesc">
-            Project Description
+            {t.project.description}
           </label>
           <textarea
             id="editDesc"
             className="rounded-lg px-3 py-2 h-28 bg-slate-700 border border-slate-600 placeholder:text-slate-500 text-white focus:outline-none focus:ring-2 focus:ring-teal-500 resize-none"
-            placeholder="Project Description"
+            placeholder={t.project.description}
             value={projectDescription}
             onChange={(e) => setProjectDescription(e.target.value)}
           />
@@ -108,13 +110,13 @@ export default function EditProjectModal({
               className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-sm font-medium transition-colors cursor-pointer"
               onClick={deleteProject}
             >
-              Delete Project
+              {t.project.remove}
             </button>
             <button
               className="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-sm font-medium transition-colors cursor-pointer"
               onClick={submit}
             >
-              Save
+              {t.project.save}
             </button>
           </div>
         </div>

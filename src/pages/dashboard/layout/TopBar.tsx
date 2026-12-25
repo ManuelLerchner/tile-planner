@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import LanguageSwitch from "../../../components/LanguageSwitch";
 import { useAuth } from "../../../hooks/useAuth";
+import { useLanguage } from "../../../i18n/LanguageProvider";
 
 export default function TopBar() {
   const { user, logout } = useAuth();
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -32,6 +35,7 @@ export default function TopBar() {
         </span>
       </div>
 
+      <LanguageSwitch className="ml-auto mr-6" />
       <div className="relative" ref={ref}>
         <button
           className="flex items-center gap-2.5 rounded-full hover:bg-slate-700 py-1 px-2 transition-colors cursor-pointer"
@@ -59,7 +63,7 @@ export default function TopBar() {
               onClick={logout}
               className="w-full text-left px-4 py-2.5 text-sm text-slate-300 hover:bg-slate-700 hover:text-white transition-colors cursor-pointer"
             >
-              Sign out
+              {t.dashboard.signOut}
             </button>
           </div>
         )}

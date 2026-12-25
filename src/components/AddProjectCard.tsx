@@ -3,11 +3,13 @@ import { useNavigate } from "react-router-dom";
 
 import AddIcon from "@mui/icons-material/Add";
 import { supabase } from "../database/subabaseClient";
+import { useLanguage } from "../i18n/LanguageProvider";
 import { useAuth } from "../hooks/useAuth";
 
 export default function AddProjectCard() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t } = useLanguage();
 
   const [isOpen, setIsOpen] = useState(false);
   const [projectName, setProjectName] = useState("");
@@ -15,7 +17,7 @@ export default function AddProjectCard() {
 
   const submit = async () => {
     if (projectName === "") {
-      alert("Please enter a project name");
+      alert(t.project.nameRequired);
       return;
     }
 
@@ -61,23 +63,27 @@ export default function AddProjectCard() {
             className="bg-stone-800 text-white rounded-lg p-6 w-96 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-lg font-semibold">Create a new project</h3>
+            <h3 className="text-lg font-semibold">
+              {t.dashboard.createText}
+            </h3>
 
             <div className="flex flex-col gap-4 my-4">
-              <label htmlFor="projectName">Project Name</label>
+              <label htmlFor="projectName">{t.project.name}</label>
               <input
                 type="text"
                 id="projectName"
                 className="rounded px-3 py-2 bg-gray-400 placeholder:text-gray-600 text-black"
-                placeholder="Project Name"
+                placeholder={t.project.name}
                 value={projectName}
                 onChange={(e) => setProjectName(e.target.value)}
               />
-              <label htmlFor="projectDescription">Project Description</label>
+              <label htmlFor="projectDescription">
+                {t.project.description}
+              </label>
               <textarea
                 id="projectDescription"
                 className="rounded px-3 py-2 h-24 bg-gray-400 placeholder:text-gray-600 text-black"
-                placeholder="Project Description"
+                placeholder={t.project.description}
                 value={projectDescription}
                 onChange={(e) => setProjectDescription(e.target.value)}
               />
@@ -87,13 +93,13 @@ export default function AddProjectCard() {
                   className="px-4 py-2 rounded bg-red-600 hover:bg-red-700"
                   onClick={() => setIsOpen(false)}
                 >
-                  Cancel
+                  {t.project.cancel}
                 </button>
                 <button
                   className="px-4 py-2 rounded bg-green-600 hover:bg-green-700"
                   onClick={submit}
                 >
-                  Create
+                  {t.project.create}
                 </button>
               </div>
             </div>
@@ -109,8 +115,10 @@ export default function AddProjectCard() {
           <AddIcon style={{ fontSize: 64, color: "#2dd4bf" }} />
         </div>
         <div className="px-4 py-3">
-          <h2 className="text-white font-semibold">New Project</h2>
-          <p className="text-slate-400 text-sm mt-0.5">Create a new project</p>
+          <h2 className="text-white font-semibold">{t.dashboard.newProject}</h2>
+          <p className="text-slate-400 text-sm mt-0.5">
+            {t.dashboard.createText}
+          </p>
         </div>
       </div>
     </>
