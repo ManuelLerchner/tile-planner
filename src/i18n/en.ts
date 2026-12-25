@@ -109,6 +109,8 @@ export const en = {
   dashboard: {
     pageTitle: "Projects | Tile Planner",
     heading: (name: string) => `${name}'s projects`,
+    lastPlan: "Continue where you left off",
+    openPlan: "Open plan",
     empty: "You have no projects yet.",
     loadError: "Could not load your projects.",
     retry: "Try again",

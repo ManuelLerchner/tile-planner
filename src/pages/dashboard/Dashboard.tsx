@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import React, { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { useLanguage } from "../../i18n/LanguageProvider";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { useAuth } from "../../hooks/useAuth";
 import ProjectCard from "../../components/ProjectCard";
 import { Project } from "../../types/Project";
+import LastPlanPlaceholder from "./LastPlanPlaceholder";
 import AddProjectCard from "../../components/AddProjectCard";
 import { supabase } from "../../database/subabaseClient";
 import { CircularProgress } from "@mui/material";
@@ -13,6 +14,9 @@ const PAGE_SIZE = 25;
 const PROJECT_COLUMNS = "id, name, description, created_at, drawings(*)";
 
 type Status = "loading" | "more" | "complete" | "failed";
+
+// Brings the 3D library along, so the project list should not wait for it.
+const LastPlan = lazy(() => import("./LastPlan"));
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -75,7 +79,11 @@ export default function Dashboard() {
 
   return (
     <div className="flex flex-col flex-1">
-      <h1 className="text-2xl font-bold text-white mb-6">
+      <Suspense fallback={<LastPlanPlaceholder />}>
+        <LastPlan />
+      </Suspense>
+
+      <h1 className="text-2xl font-bold text-white mt-10 mb-6">
         {t.dashboard.heading(user.user_metadata.full_name)}
       </h1>
       <div className="grid gap-6 grid-cols-[repeat(auto-fill,18rem)] justify-center sm:justify-start">
