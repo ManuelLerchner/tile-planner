@@ -18,7 +18,13 @@ export default function TopBar({ page }: { page: "landing" | "dashboard" | "demo
 
   return (
     <header className="bg-slate-800 flex justify-between items-center gap-4 px-4 sm:px-6 h-14 border-b border-slate-700 shadow-md flex-shrink-0">
-      <div className="flex items-center gap-2.5">
+      <Link
+        to={user ? "/dashboard" : PATHS[language]}
+        aria-label={`TilePlanner: ${
+          user ? t.notFound.projects : t.dashboard.homepage
+        }`}
+        className="flex items-center gap-2.5 rounded-lg hover:opacity-80 transition-opacity"
+      >
         <div className="grid grid-cols-2 gap-[3px]">
           <div className="w-2 h-2 bg-teal-400 rounded-[2px]" />
           <div className="w-2 h-2 bg-teal-400/40 rounded-[2px]" />
@@ -28,11 +34,12 @@ export default function TopBar({ page }: { page: "landing" | "dashboard" | "demo
         <span className="hidden sm:inline text-lg font-bold text-white tracking-tight">
           TilePlanner
         </span>
-      </div>
+      </Link>
 
       <div className="flex items-center gap-3 sm:gap-6 text-sm text-slate-300 whitespace-nowrap">
         <nav className="flex items-center gap-3 sm:gap-6">
-          {page !== "landing" && (
+          {/* The logo leads signed-in users to their projects. */}
+          {user && page !== "landing" && (
             <Link
               to={PATHS[language]}
               state={STAY}
@@ -41,13 +48,8 @@ export default function TopBar({ page }: { page: "landing" | "dashboard" | "demo
               {t.dashboard.homepage}
             </Link>
           )}
-          {page !== "dashboard" && user && (
+          {user && page === "landing" && (
             <Link to="/dashboard" className="hover:text-white">
-              {t.notFound.projects}
-            </Link>
-          )}
-          {page === "dashboard" && (
-            <Link to="/dashboard" className="hidden sm:inline hover:text-white">
               {t.notFound.projects}
             </Link>
           )}

@@ -10,6 +10,25 @@ export const en = {
     signIn: "Sign in",
     imageAlt: "Ray-traced 3D view of a tiled floor made in Tile Planner",
     templates: "Start from a template",
+    stepsTitle: "How to plan your tile layout",
+    steps: [
+      {
+        title: "Draw the room",
+        text: "Set the corners with exact wall lengths, or start from a template and change it.",
+      },
+      {
+        title: "Choose tile and joint",
+        text: "Enter tile size, joint width and pattern. The plan updates as you type.",
+      },
+      {
+        title: "Find the best layout",
+        text: "Let the planner search for a starting point with few cuts, or move the tiles yourself.",
+      },
+      {
+        title: "Print and cut",
+        text: "Print the plan with the size of every cut and take it to the room.",
+      },
+    ],
     print: {
       title: "Print your tile layout to scale",
       text: "Take the plan to the room as an A4 page or PDF. Every cut tile carries its size, and the 3D view can be added as a second page.",
@@ -50,6 +69,16 @@ export const en = {
         question: "How many tiles do I need?",
         answer:
           "Draw the room and enter the tile size and joint width. The cut plan shows how many tiles to buy when offcuts are reused, and adds 10% spare for breakage and later repairs.",
+      },
+      {
+        question: "Where should I start laying tiles?",
+        answer:
+          "It depends on the room. A full tile along one wall saves cuts but can leave a narrow strip on the other side. The planner tries every wall and corner and picks a layout with few cuts, where a narrow one counts as much as three ordinary ones.",
+      },
+      {
+        question: "How do I avoid narrow cuts at the wall?",
+        answer:
+          "Shift the layout so that the strip at the wall gets wider. The planner marks every cut below a width you choose in red, and shows the new sizes as soon as you move the tiles.",
       },
       {
         question: "Which tile patterns can I plan?",
