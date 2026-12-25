@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { DEFAULT_TILE } from "../database/drawingRow";
 import { supabase } from "../database/subabaseClient";
 import { useLanguage } from "../i18n/LanguageProvider";
 import { useAuth } from "../hooks/useAuth";
@@ -40,6 +41,7 @@ export default function AddProjectCard() {
     const { error: error2 } = await supabase.from("drawings").insert([
       {
         id: data.id,
+        ...DEFAULT_TILE,
       },
     ]);
 
