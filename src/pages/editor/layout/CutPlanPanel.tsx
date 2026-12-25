@@ -44,7 +44,7 @@ export default function CutPlanPanel({
   tooManyTiles: boolean;
   narrowLimit: number;
   setNarrowLimit: (limit: number) => void;
-  onOptimize: () => void;
+  onOptimize?: () => void;
 }) {
   const [optimizing, setOptimizing] = useState(false);
   const { language, t } = useLanguage();
@@ -54,7 +54,7 @@ export default function CutPlanPanel({
     setOptimizing(true);
     // Lets the button repaint before the search blocks the main thread.
     setTimeout(() => {
-      onOptimize();
+      onOptimize?.();
       setOptimizing(false);
     }, 30);
   };
@@ -119,13 +119,15 @@ export default function CutPlanPanel({
             </span>
           </label>
 
-          <button
-            className="w-full px-4 py-2 mb-4 rounded-lg bg-teal-600 hover:bg-teal-700 disabled:opacity-60 font-medium transition-colors"
-            onClick={optimize}
-            disabled={optimizing}
-          >
-            {optimizing ? t.cutPlan.optimizing : t.cutPlan.optimize}
-          </button>
+          {onOptimize && (
+            <button
+              className="w-full px-4 py-2 mb-4 rounded-lg bg-teal-600 hover:bg-teal-700 disabled:opacity-60 font-medium transition-colors"
+              onClick={optimize}
+              disabled={optimizing}
+            >
+              {optimizing ? t.cutPlan.optimizing : t.cutPlan.optimize}
+            </button>
+          )}
 
           <CutListTable plan={plan} />
           <p className="text-slate-400 text-xs mt-3">

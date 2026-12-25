@@ -13,6 +13,10 @@ const Dashboard = lazy(() => import("./pages/dashboard/Dashboard"));
 const DashboardLayout = lazy(
   () => import("./pages/dashboard/layout/DashboardLayout")
 );
+const AdminUsers = lazy(() => import("./pages/admin/AdminUsers"));
+const AdminUserProjects = lazy(
+  () => import("./pages/admin/AdminUserProjects")
+);
 const Demo = lazy(() => import("./pages/demo/Demo"));
 const Editor = lazy(() => import("./pages/editor/Editor"));
 
@@ -35,6 +39,11 @@ export function App() {
             <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<DashboardLayout />}>
                 <Route index element={<Dashboard />} />
+              </Route>
+
+              <Route path="/admin" element={<DashboardLayout />}>
+                <Route index element={<AdminUsers />} />
+                <Route path=":userId" element={<AdminUserProjects />} />
               </Route>
 
               <Route path={"/editor"}>

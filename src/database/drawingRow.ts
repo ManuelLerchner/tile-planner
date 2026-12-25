@@ -15,6 +15,7 @@ export type DrawingRow = {
   projects: {
     name: string;
     description: string;
+    user_id: string;
   };
 };
 

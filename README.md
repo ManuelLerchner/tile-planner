@@ -16,6 +16,7 @@ Hosted at: [https://tile-planner.manuellerchner.de/](https://tile-planner.manuel
 - Search for the tile position with the least waste
 - 3D view with ray-traced photos
 - Demo without login, in English and German
+- Read-only admin view of all users and their projects
 
 ## Database
 
@@ -34,6 +35,18 @@ npx supabase migration repair --status applied 20230408000000
 ```
 
 `npx supabase migration new <name>` creates the file for the next change.
+
+### Admins
+
+Admins see all users and can open their projects, but not change them. Add one in the SQL editor of Supabase, after they have signed in once:
+
+```sql
+insert into admins (user_id)
+select id from auth.users where email = '<email>'
+returning user_id;
+```
+
+It has to return exactly one row.
 
 ## Demo Images
 
