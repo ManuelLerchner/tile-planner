@@ -27,6 +27,97 @@ export const en = {
     cancel: "Cancel",
     create: "Create",
   },
+  editor: {
+    project: "Project",
+    loadError: "Could not load this project:",
+    retry: "Try again",
+    home: "Home",
+    edit: "Edit",
+    help: "Help",
+    cutPlan: "Cut plan",
+    print: "Print",
+    save: "Save",
+    saved: "Saved!",
+    saveError: "Could not save:",
+    tools: {
+      Hand: "Move",
+      Marker: "Marker",
+      Connect: "Connect",
+      Delete: "Delete",
+      Align: "Align",
+    },
+    markerMode: "Marker mode:",
+    markerModes: { Free: "Free", Ortho: "Fixed length" },
+    tile: "Tile:",
+    joint: "Joint:",
+    patterns: {
+      Straight: "Straight",
+      "Interlaced 1": "Brick, rows",
+      "Interlaced 2": "Brick, columns",
+    },
+  },
+  cutPlan: {
+    title: "Cut plan",
+    tooManyTiles:
+      "These tiles are too small for this room. Enter a larger tile size.",
+    empty: "Draw a closed room to see the cuts.",
+    toBuy: "Tiles to buy",
+    reuse: (tiles: number) =>
+      `${tiles} when offcuts are reused, plus 10% spare`,
+    fullTiles: "Full tiles",
+    cutPieces: "Cut pieces",
+    narrowCuts: "Narrow cuts",
+    net: "Without waste",
+    gross: "With waste",
+    amount: (area: string, tiles: string) => `${area} m² = ${tiles} pcs`,
+    narrowLimit: "Narrow means under",
+    optimize: "Find best layout",
+    optimizing: "Searching…",
+    cut: "Cut",
+    size: "Size (cm)",
+    pieces: "Pieces",
+    shaped: "(shaped)",
+    narrow: "narrow",
+    note: "Reused offcuts can leave a sawn edge at a joint. Shaped pieces list their outer size.",
+  },
+  help: {
+    tools: "Tools",
+    toolTexts: {
+      Hand: "Press and drag to move the plan, scroll to zoom in and out.",
+      Marker:
+        "Click to place the first marker. To add more, click an existing marker first, then the new position.",
+      Connect: "Click two markers to connect them with a wall.",
+      Delete: "Click a marker or the center of a wall to delete it.",
+      Align: "Drag the tiles to align them with your floor plan.",
+    },
+    settings: "Settings",
+    settingTexts: [
+      [
+        "Marker mode",
+        "“Fixed length” places the next marker at the given distance, “Free” places it at the cursor.",
+      ],
+      ["Tile", "The size of the tiles and their pattern."],
+      ["Joint", "The width of the grout joint between two tiles."],
+    ],
+    area: "Tile count",
+    areaTexts: [
+      ["Without waste", "The area of the room, without any loss from cutting."],
+      ["With waste", "The area of all tiles used when every cut takes a new tile."],
+      [
+        "Cut plan",
+        "Shows how many tiles to buy when offcuts are reused, and lists every cut by its letter. Red pieces are narrower than the limit you set.",
+      ],
+      ["Find best layout", "Tries every wall and corner as a starting point and keeps as many tiles whole as possible. A narrow cut counts as much as three ordinary ones."],
+    ],
+    export: "Export",
+    exportTexts: [
+      [
+        "Print",
+        "Shows a preview, then prints the plan to scale on A4 with the size of each cut.",
+      ],
+      ["Save", "Saves the plan. This also happens every 20 seconds."],
+    ],
+  },
 };
 
 export type Translation = typeof en;

@@ -11,10 +11,12 @@ export const MouseData = {
 };
 
 export function updateMousePos(p5: P5CanvasInstance, e: MouseEvent) {
-  const { width, height } = WindowData;
+  setMousePos(p5.mouseX, p5.mouseY);
+}
 
-  const offsetX = p5.mouseX;
-  const offsetY = p5.mouseY;
+/** Takes a position relative to the top left corner of the canvas. */
+export function setMousePos(offsetX: number, offsetY: number) {
+  const { width, height } = WindowData;
 
   const outside =
     offsetX < 0 || offsetY < 0 || offsetX > width || offsetY > height;
@@ -28,12 +30,15 @@ export function updateMousePos(p5: P5CanvasInstance, e: MouseEvent) {
 }
 
 export function mouseWheel(e: WheelEvent) {
-  const signum = Math.sign(e.deltaY);
+  zoom(1 - Math.sign(e.deltaY) * 0.1);
+}
+
+export function zoom(factor: number) {
   const oldOffset = WindowData.transOffset.copy();
 
-  const oldMouseGamePos = MouseData.mouseGamePos.copy();
   const oldMouseScreenPos = MouseData.mouseScreenPos.copy();
-  WindowData.scale *= 1 - signum * 0.1;
+  const oldMouseGamePos = toGamePos(oldMouseScreenPos);
+  WindowData.scale *= factor;
 
   //change translation to keep mouse position constant
   const newMouseGamePos = toGamePos(oldMouseScreenPos);

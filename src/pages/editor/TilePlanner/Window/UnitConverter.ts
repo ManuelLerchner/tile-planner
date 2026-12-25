@@ -1,7 +1,8 @@
 import { Vector } from "p5";
+import { Point } from "../../../../types/Plan";
 import { WindowData } from "./Window";
 
-export function toScreenPos(gamePos: Vector): Vector {
+export function toScreenPos(gamePos: Point): Vector {
   const { width, range, scale, transOffset } = WindowData;
   let x = (((gamePos.x + transOffset.x) * width) / range) * scale;
   let y = -(((gamePos.y + transOffset.y) * width) / range) * scale;

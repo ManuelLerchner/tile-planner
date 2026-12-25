@@ -1,4 +1,6 @@
 import React from "react";
+import { useLanguage } from "../../../i18n/LanguageProvider";
+import { Plan } from "../../../types/Plan";
 import { TileMode } from "../../../types/TileMode";
 import { MarkerMode } from "../../../types/MarkerMode";
 
@@ -8,36 +10,33 @@ const inputCls =
 export default function BottomBar({
   drawLength,
   setDrawLength,
-  tileDims,
-  setTileDims,
-  tileMode,
-  setTileMode,
+  plan: { tileDims, tileMode, grout },
+  onPlanChange,
   markerMode,
   setMarkerMode,
 }: {
   drawLength: number;
   setDrawLength: React.Dispatch<React.SetStateAction<number>>;
-  tileDims: [number, number];
-  setTileDims: React.Dispatch<React.SetStateAction<[number, number]>>;
-  tileMode: TileMode;
-  setTileMode: React.Dispatch<React.SetStateAction<TileMode>>;
+  plan: Plan;
+  onPlanChange: (change: Partial<Plan>) => void;
   markerMode: MarkerMode;
   setMarkerMode: React.Dispatch<React.SetStateAction<MarkerMode>>;
 }) {
+  const { t } = useLanguage();
   return (
-    <div className="bg-slate-800 border-t border-slate-700 text-white px-6 py-3 flex flex-row flex-wrap gap-4 items-center justify-between flex-shrink-0">
-      <div className="flex flex-row flex-wrap gap-2 items-center">
+    <div className="bg-slate-800 border-t border-slate-700 text-white px-3 md:px-6 py-2 md:py-3 flex md:flex-wrap gap-4 items-center justify-between flex-shrink-0 overflow-x-auto whitespace-nowrap">
+      <div className="flex flex-shrink-0 md:flex-shrink md:flex-wrap gap-2 items-center">
         <label htmlFor="marker_mode" className="text-sm font-semibold text-slate-300 mr-1">
-          Marker Mode:
+          {t.editor.markerMode}
         </label>
         <select
           id="marker_mode"
-          className={inputCls + " w-32"}
+          className={inputCls + " w-36"}
           value={markerMode}
           onChange={(e) => setMarkerMode(e.target.value as MarkerMode)}
         >
-          <option value="Free">Free</option>
-          <option value="Ortho">Ortho</option>
+          <option value="Free">{t.editor.markerModes.Free}</option>
+          <option value="Ortho">{t.editor.markerModes.Ortho}</option>
         </select>
 
         {markerMode === "Ortho" && (
@@ -53,14 +52,18 @@ export default function BottomBar({
         )}
       </div>
 
-      <div className="flex flex-row flex-wrap gap-2 items-center">
-        <label className="text-sm font-semibold text-slate-300 mr-1">Tile:</label>
+      <div className="flex flex-shrink-0 md:flex-shrink md:flex-wrap gap-2 items-center">
+        <label className="text-sm font-semibold text-slate-300 mr-1">
+          {t.editor.tile}
+        </label>
         <input
           type="number"
           className={inputCls + " w-20"}
           value={tileDims[0]}
           onChange={(e) =>
-            setTileDims((old) => [parseFloat(e.target.value), old[1]])
+            onPlanChange({
+              tileDims: [parseFloat(e.target.value), tileDims[1]],
+            })
           }
         />
         <span className="text-slate-400">×</span>
@@ -69,18 +72,46 @@ export default function BottomBar({
           className={inputCls + " w-20"}
           value={tileDims[1]}
           onChange={(e) =>
-            setTileDims((old) => [old[0], parseFloat(e.target.value)])
+            onPlanChange({
+              tileDims: [tileDims[0], parseFloat(e.target.value)],
+            })
+          }
+        />
+        <span className="text-sm text-slate-300 mr-2">cm</span>
+        <label
+          htmlFor="grout"
+          className="text-sm font-semibold text-slate-300 mr-1"
+        >
+          {t.editor.joint}
+        </label>
+        <input
+          id="grout"
+          type="number"
+          min={0}
+          step={0.1}
+          className={inputCls + " w-20"}
+          value={grout}
+          onChange={(e) =>
+            onPlanChange({
+              grout: Math.max(0, parseFloat(e.target.value) || 0),
+            })
           }
         />
         <span className="text-sm text-slate-300 mr-2">cm</span>
         <select
-          className={inputCls + " w-36"}
+          className={inputCls + " w-44"}
           value={tileMode}
-          onChange={(e) => setTileMode(e.target.value as TileMode)}
+          onChange={(e) =>
+            onPlanChange({ tileMode: e.target.value as TileMode })
+          }
         >
-          <option value="Straight">Straight</option>
-          <option value="Interlaced 1">Interlaced 1</option>
-          <option value="Interlaced 2">Interlaced 2</option>
+          <option value="Straight">{t.editor.patterns.Straight}</option>
+          <option value="Interlaced 1">
+            {t.editor.patterns["Interlaced 1"]}
+          </option>
+          <option value="Interlaced 2">
+            {t.editor.patterns["Interlaced 2"]}
+          </option>
         </select>
       </div>
     </div>

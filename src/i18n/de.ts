@@ -29,4 +29,102 @@ export const de: Translation = {
     cancel: "Abbrechen",
     create: "Anlegen",
   },
+  editor: {
+    project: "Projekt",
+    loadError: "Das Projekt konnte nicht geladen werden:",
+    retry: "Erneut versuchen",
+    home: "Start",
+    edit: "Bearbeiten",
+    help: "Hilfe",
+    cutPlan: "Schnittplan",
+    print: "Drucken",
+    save: "Speichern",
+    saved: "Gespeichert!",
+    saveError: "Speichern fehlgeschlagen:",
+    tools: {
+      Hand: "Bewegen",
+      Marker: "Punkt",
+      Connect: "Verbinden",
+      Delete: "Löschen",
+      Align: "Ausrichten",
+    },
+    markerMode: "Punkte setzen:",
+    markerModes: { Free: "Frei", Ortho: "Feste Länge" },
+    tile: "Fliese:",
+    joint: "Fuge:",
+    patterns: {
+      Straight: "Kreuzfuge",
+      "Interlaced 1": "Halbverband quer",
+      "Interlaced 2": "Halbverband längs",
+    },
+  },
+  cutPlan: {
+    title: "Schnittplan",
+    tooManyTiles:
+      "Diese Fliesen sind zu klein für den Raum. Gib eine größere Fliese ein.",
+    empty: "Zeichne einen geschlossenen Raum, um die Schnitte zu sehen.",
+    toBuy: "Fliesen kaufen",
+    reuse: (tiles) =>
+      `${tiles}, wenn du Reststücke nutzt, plus 10 % Reserve`,
+    fullTiles: "Ganze Fliesen",
+    cutPieces: "Zuschnitte",
+    narrowCuts: "Schmale Schnitte",
+    net: "Ohne Verschnitt",
+    gross: "Mit Verschnitt",
+    amount: (area: string, tiles: string) => `${area} m² ≙ ${tiles} Stk.`,
+    narrowLimit: "Schmal heißt unter",
+    optimize: "Besten Verlegeplan finden",
+    optimizing: "Suche läuft…",
+    cut: "Teil",
+    size: "Maß (cm)",
+    pieces: "Stück",
+    shaped: "(Form)",
+    narrow: "schmal",
+    note: "Reststücke können an der Fuge eine Sägekante haben. Bei Formteilen steht das Außenmaß.",
+  },
+  help: {
+    tools: "Werkzeuge",
+    toolTexts: {
+      Hand: "Ziehen verschiebt den Plan, Scrollen zoomt.",
+      Marker:
+        "Klicke, um den ersten Punkt zu setzen. Für weitere Punkte klicke erst auf einen vorhandenen Punkt, dann auf die neue Position.",
+      Connect: "Klicke zwei Punkte an, um sie mit einer Wand zu verbinden.",
+      Delete:
+        "Klicke auf einen Punkt oder die Mitte einer Wand, um sie zu löschen.",
+      Align: "Ziehe die Fliesen, um sie am Grundriss auszurichten.",
+    },
+    settings: "Einstellungen",
+    settingTexts: [
+      [
+        "Punkte setzen",
+        "„Feste Länge“ setzt den nächsten Punkt im angegebenen Abstand, „Frei“ setzt ihn am Mauszeiger.",
+      ],
+      ["Fliese", "Die Größe der Fliesen und ihr Verlegemuster."],
+      ["Fuge", "Die Breite der Fuge zwischen zwei Fliesen."],
+    ],
+    area: "Fliesenbedarf",
+    areaTexts: [
+      ["Ohne Verschnitt", "Die reine Fläche des Raums."],
+      [
+        "Mit Verschnitt",
+        "Die Fläche aller Fliesen, wenn jeder Zuschnitt eine neue Fliese braucht.",
+      ],
+      [
+        "Schnittplan",
+        "Zeigt, wie viele Fliesen du mit Nutzung der Reststücke kaufen musst, und listet jeden Zuschnitt mit seinem Buchstaben. Rote Teile sind schmaler als deine Grenze.",
+      ],
+      [
+        "Besten Verlegeplan finden",
+        "Probiert jede Wand und Ecke als Startpunkt aus und lässt möglichst viele Fliesen ganz. Ein schmaler Schnitt zählt so viel wie drei normale.",
+      ],
+    ],
+    export: "Export",
+    exportTexts: [
+      [
+        "Drucken",
+        "Zeigt eine Vorschau und druckt den Plan im Maßstab auf A4, mit dem Maß jedes Zuschnitts.",
+      ],
+      ["Speichern", "Speichert den Plan. Das passiert auch alle 20 Sekunden."],
+    ],
+  },
 };

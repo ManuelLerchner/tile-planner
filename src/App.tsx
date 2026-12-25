@@ -4,7 +4,7 @@ import { AuthProvider } from "./components/providers/AuthProvider";
 import Login from "./pages/Login";
 import Dashboard from "./pages/dashboard/Dashboard";
 import DashboardLayout from "./pages/dashboard/layout/DashboardLayout";
-import { Editor } from "./pages/editor/Editor";
+import Editor from "./pages/editor/Editor";
 import KeepAlive from "./components/KeepAlive";
 
 export function App() {

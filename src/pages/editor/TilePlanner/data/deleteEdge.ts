@@ -5,7 +5,7 @@ export function deleteEdge(edge: Edge) {
   const { mesh } = InterfaceData;
 
   mesh.edges = mesh.edges.filter(
-    (e) => e.startID !== edge.id[0] && e.endID !== edge.id[1]
+    (e) => e.startID !== edge.id[0] || e.endID !== edge.id[1]
   );
 
   InterfaceData.drawData = DrawingToVectors(mesh);
