@@ -13,6 +13,24 @@ Hosted at: [https://tile-planner.manuellerchner.de/](https://tile-planner.manuel
 - Store & Edit your plans
 - Create a printable PDF of your plan
 
+## Database
+
+The schema lives in `supabase/migrations`. The [Supabase CLI](https://supabase.com/docs/guides/deployment/database-migrations) applies the files a project does not have yet, in order:
+
+```bash
+npx supabase login
+npx supabase link --project-ref <project-ref>
+npx supabase db push
+```
+
+A database that was set up by hand from the old `db.sql` already has the first migration. Mark it as applied once, before the first `db push`:
+
+```bash
+npx supabase migration repair --status applied 20230408000000
+```
+
+`npx supabase migration new <name>` creates the file for the next change.
+
 ## Demo Images
 
 ![image](https://user-images.githubusercontent.com/54124311/230743027-bc21c573-185d-4827-a559-b180d040168c.png)
