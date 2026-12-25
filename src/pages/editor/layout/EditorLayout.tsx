@@ -1,65 +1,66 @@
 import React from "react";
 import { InteractTool } from "../../../types/InteractMode";
-import { TileMode } from "../../../types/TileMode";
+import { MarkerMode } from "../../../types/MarkerMode";
+import { Plan } from "../../../types/Plan";
 import BottomBar from "./BottomBar";
 import SideNav from "./SideNav";
 import TopBar from "./TopBar";
-import { MarkerMode } from "../../../types/MarkerMode";
 
 export default function EditorLayout({
   interactTool,
   setInteractTool,
   drawLength,
   setDrawLength,
-  tileDims,
-  setTileDims,
-  tileMode,
-  setTileMode,
-  setShowEdit,
-  setShowHelp,
-  save,
-  mainContentRef,
-  children,
+  plan,
+  onPlanChange,
   markerMode,
   setMarkerMode,
+  header,
+  banner,
+  sidePanel,
+  children,
+  ...topBar
 }: {
   interactTool: InteractTool;
-  setInteractTool: React.Dispatch<React.SetStateAction<InteractTool>>;
+  setInteractTool: (tool: InteractTool) => void;
   drawLength: number;
   setDrawLength: React.Dispatch<React.SetStateAction<number>>;
-  tileDims: [number, number];
-  setTileDims: React.Dispatch<React.SetStateAction<[number, number]>>;
-  setShowEdit: React.Dispatch<React.SetStateAction<boolean>>;
-  setShowHelp: React.Dispatch<React.SetStateAction<boolean>>;
-  tileMode: TileMode;
-  setTileMode: React.Dispatch<React.SetStateAction<TileMode>>;
-  save: () => Promise<void>;
-  mainContentRef: React.MutableRefObject<HTMLDivElement | null>;
-  children: React.ReactNode;
+  plan: Plan;
+  onPlanChange: (change: Partial<Plan>) => void;
   markerMode: MarkerMode;
   setMarkerMode: React.Dispatch<React.SetStateAction<MarkerMode>>;
-}) {
+  header?: React.ReactNode;
+  banner?: React.ReactNode;
+  sidePanel?: React.ReactNode;
+  children: React.ReactNode;
+} & Omit<React.ComponentProps<typeof TopBar>, "showSiteLinks">) {
   return (
-    <div className="flex h-screen ">
-      <SideNav currentTool={interactTool} setInteractTool={setInteractTool} />
-      <div className="flex flex-col flex-1 w-full h-full overflow-y-auto">
-        <TopBar
-          mainContentRef={mainContentRef}
-          save={save}
-          setShowEdit={setShowEdit}
-          setShowHelp={setShowHelp}
+    <div className="flex flex-col h-[100dvh]">
+      {header}
+      <div className="flex flex-col-reverse md:flex-row flex-1 min-h-0">
+        <SideNav
+          currentTool={interactTool}
+          setInteractTool={setInteractTool}
+          showLogo={!header}
         />
-        <main className="bg-slate-900 w-full h-full">{children}</main>
-        <BottomBar
-          drawLength={drawLength}
-          setDrawLength={setDrawLength}
-          tileDims={tileDims}
-          setTileDims={setTileDims}
-          tileMode={tileMode}
-          setTileMode={setTileMode}
-          markerMode={markerMode}
-          setMarkerMode={setMarkerMode}
-        />
+        <div className="flex flex-col flex-1 min-w-0 min-h-0">
+          {banner}
+          <TopBar showSiteLinks={!header} {...topBar} />
+          <div className="flex flex-col md:flex-row flex-1 min-h-0">
+            <main className="relative bg-slate-900 flex-1 min-w-0 min-h-0 overflow-hidden">
+              {children}
+            </main>
+            {sidePanel}
+          </div>
+          <BottomBar
+            drawLength={drawLength}
+            setDrawLength={setDrawLength}
+            plan={plan}
+            onPlanChange={onPlanChange}
+            markerMode={markerMode}
+            setMarkerMode={setMarkerMode}
+          />
+        </div>
       </div>
     </div>
   );

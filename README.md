@@ -12,6 +12,8 @@ Hosted at: [https://tile-planner.manuellerchner.de/](https://tile-planner.manuel
 - Automatically calculate the amount of tiles needed
 - Store & Edit your plans
 - Create a printable PDF of your plan
+- Cut plan with numbered pieces, narrow-cut warnings and offcut reuse
+- Search for the tile position with the least waste
 - English and German
 
 ## Database
