@@ -10,11 +10,12 @@ const PX_PER_MM = 6;
 type Photo = { image?: string; percent: number; error?: string };
 
 /**
- * Renders the room off-screen: a quick picture first, then the ray-traced one
- * once it is finished.
+ * Renders the room off-screen: a quick picture first, then, if asked for, the
+ * ray-traced one once it is finished.
  */
 export function useRoomPhoto(
   enabled: boolean,
+  raytracing: boolean,
   orientation: Orientation,
   rooms: Point[][],
   layout: Layout,
@@ -60,10 +61,14 @@ export function useRoomPhoto(
           );
         },
       });
-      dispose = () => renderer.dispose();
+      dispose = () => {
+        renderer.dispose();
+        dispose = () => {};
+      };
       renderer.setRoom(new RoomScene(rooms, layout, look), DEFAULT_SUN_ANGLE);
       setPhoto({ image: renderer.toDataURL(), percent: 0 });
-      await renderer.startPhoto();
+      if (raytracing) await renderer.startPhoto();
+      else dispose();
     };
     render().catch((e: Error) => {
       if (!cancelled) setPhoto((old) => ({ ...old, error: e.message }));
@@ -74,7 +79,7 @@ export function useRoomPhoto(
       dispose();
       host.remove();
     };
-  }, [enabled, orientation, rooms, layout, look]);
+  }, [enabled, raytracing, orientation, rooms, layout, look]);
 
   return photo;
 }
