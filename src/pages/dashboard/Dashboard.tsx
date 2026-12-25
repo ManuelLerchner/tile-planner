@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../../hooks/useAuth";
+import { usePageMeta } from "../../hooks/usePageMeta";
+import { useLanguage } from "../../i18n/LanguageProvider";
 import ProjectCard from "../../components/ProjectCard";
 import { Project } from "../../types/Project";
 import AddProjectCard from "../../components/AddProjectCard";
@@ -9,6 +11,8 @@ import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const { t } = useLanguage();
+  usePageMeta({ title: t.dashboard.pageTitle });
 
   if (!user) {
     throw new Error("User not logged in");
@@ -87,7 +91,7 @@ export default function Dashboard() {
   return (
     <div className="flex flex-col flex-1">
       <h1 className="text-2xl font-bold text-white">
-        {user?.user_metadata.full_name + "'s Projects"}
+        {t.dashboard.heading(user.user_metadata.full_name)}
       </h1>
 
       <div className="flex flex-row justify-between items-center my-8">
@@ -95,7 +99,7 @@ export default function Dashboard() {
       </div>
 
       <h2 className="text-lg font-semibold text-slate-300 uppercase tracking-wider mb-6">
-        Recent Projects
+        {t.dashboard.recent}
       </h2>
       <div className="flex flex-row flex-wrap gap-6 my-2 justify-center">
         {(!loaded && (
@@ -116,7 +120,7 @@ export default function Dashboard() {
         {loaded && data.length === 0 && (
           <div className="flex flex-row justify-center items-center w-full h-full">
             <h3 className="text-lg text-white font-semibold">
-              You have no projects yet ...
+              {t.dashboard.empty}
             </h3>
           </div>
         )}
@@ -130,7 +134,7 @@ export default function Dashboard() {
           >
             <h3 className="text-lg text-white font-semibold flex flex-col items-center hover:scale-110">
               <CloudDownloadIcon />
-              <span className="ml-4">Load more ...</span>
+              <span className="ml-4">{t.dashboard.loadMore}</span>
             </h3>
           </div>
         )}

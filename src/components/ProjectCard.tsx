@@ -1,6 +1,7 @@
 import { Edit } from "@mui/icons-material";
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { useLanguage } from "../i18n/LanguageProvider";
 import { Project } from "../types/Project";
 import EditProjectModal from "./EditProjectModal";
 
@@ -12,6 +13,7 @@ export default function ProjectCard({
   onEdit: () => void;
 }) {
   const navigate = useNavigate();
+  const { language, t } = useLanguage();
   const [showEdit, setShowEdit] = React.useState(false);
 
   return (
@@ -42,7 +44,7 @@ export default function ProjectCard({
           )}
           <div className="absolute bottom-2 right-2">
             <span className="bg-black/50 text-slate-300 text-xs px-2 py-1 rounded-md backdrop-blur-sm">
-              {new Date(project.created_at).toLocaleDateString("en-GB", {
+              {new Date(project.created_at).toLocaleDateString(language === "de" ? "de-DE" : "en-GB", {
                 year: "numeric",
                 month: "short",
                 day: "numeric",
@@ -61,6 +63,7 @@ export default function ProjectCard({
             )}
           </div>
           <button
+            aria-label={t.project.edit}
             className="ml-3 p-1.5 rounded-lg text-slate-400 hover:text-teal-400 hover:bg-slate-700 transition-colors flex-shrink-0"
             onMouseDown={(e) => e.stopPropagation()}
             onClick={(e) => {

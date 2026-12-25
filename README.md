@@ -12,6 +12,7 @@ Hosted at: [https://tile-planner.manuellerchner.de/](https://tile-planner.manuel
 - Automatically calculate the amount of tiles needed
 - Store & Edit your plans
 - Create a printable PDF of your plan
+- English and German
 
 ## Database
 
