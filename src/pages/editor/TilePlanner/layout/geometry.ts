@@ -16,6 +16,16 @@ export function bounds(points: Point[]): Rect {
   return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
 }
 
+/** Counter-clockwise around the pivot, in radians (y pointing up). */
+export function rotate({ x, y }: Point, angle: number, pivot: Point): Point {
+  const [sin, cos] = [Math.sin(angle), Math.cos(angle)];
+  const [dx, dy] = [x - pivot.x, y - pivot.y];
+  return {
+    x: pivot.x + dx * cos - dy * sin,
+    y: pivot.y + dx * sin + dy * cos,
+  };
+}
+
 /** Positive for counter-clockwise polygons (y pointing up). */
 export function signedArea(polygon: Point[]): number {
   let sum = 0;

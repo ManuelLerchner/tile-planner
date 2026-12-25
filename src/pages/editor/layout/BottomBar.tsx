@@ -113,6 +113,7 @@ export default function BottomBar({
             {t.editor.patterns["Interlaced 2"]}
           </option>
           <option value="Wild">{t.editor.patterns.Wild}</option>
+          <option value="Diagonal">{t.editor.patterns.Diagonal}</option>
         </select>
       </div>
     </div>

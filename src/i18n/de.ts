@@ -85,7 +85,7 @@ export const de: Translation = {
       {
         question: "Welche Verlegemuster gibt es?",
         answer:
-          "Kreuzfuge, Halbverband in beide Richtungen und wilder Verband, mit jeder rechteckigen Fliesengröße.",
+          "Kreuzfuge, Halbverband in beide Richtungen, wilder Verband und diagonal mit 45°, mit jeder rechteckigen Fliesengröße.",
       },
       {
         question: "Ist der Fliesenplaner kostenlos?",
@@ -181,6 +181,7 @@ export const de: Translation = {
       "Interlaced 1": "Halbverband quer",
       "Interlaced 2": "Halbverband längs",
       Wild: "Wilder Verband",
+      Diagonal: "Diagonal (45°)",
     },
   },
   cutPlan: {

@@ -1,6 +1,6 @@
 import { Plan, Point } from "../../../../types/Plan";
 import { TileMode } from "../../../../types/TileMode";
-import { bounds, clipToRect, minWidth, Rect, signedArea } from "./geometry";
+import { bounds, clipToRect, minWidth, Rect, rotate, signedArea } from "./geometry";
 
 export type LayoutOptions = Omit<Plan, "mesh">;
 
@@ -8,16 +8,23 @@ export type Piece = {
   room: number;
   col: number;
   row: number;
-  /** The uncut tile this piece comes from. */
-  tile: Rect;
   shape: Point[];
+  /** The uncut tile this piece comes from, in the frame of the tiles. */
+  tile: Rect;
+  /** The shape in the frame of the tiles, which is how it is marked and cut. */
+  cut: Point[];
+  /** Size along the edges of the tile. */
   width: number;
   height: number;
   minWidth: number;
   full: boolean;
 };
 
+/** Tiles lie parallel to the axes in their own frame, turned by the angle. */
+export type TileFrame = { origin: Point; angle: number };
+
 export type Layout = {
+  frame: TileFrame;
   pieces: Piece[];
   /** Set when the tiles are too small for the room to be laid out. */
   tooManyTiles: boolean;
@@ -50,11 +57,32 @@ function patternShift(mode: TileMode, col: number, row: number): Point {
   }
 }
 
+export const patternAngle = (mode: TileMode) =>
+  mode === "Diagonal" ? Math.PI / 4 : 0;
+
+/** Corners of an uncut tile in the plan. */
+export function tileOutline(
+  { x, y, w, h }: Rect,
+  { origin, angle }: TileFrame
+): Point[] {
+  return [
+    { x, y },
+    { x: x + w, y },
+    { x: x + w, y: y + h },
+    { x, y: y + h },
+  ].map((corner) => rotate(corner, angle, origin));
+}
+
 export function computeLayout(
   rooms: Point[][],
   { tileDims: [w, h], tileOffset, tileMode, grout }: LayoutOptions
 ): Layout {
-  const layout: Layout = { pieces: [], tooManyTiles: false };
+  const angle = patternAngle(tileMode);
+  const layout: Layout = {
+    frame: { origin: { x: 0, y: 0 }, angle },
+    pieces: [],
+    tooManyTiles: false,
+  };
   const closedRooms = rooms.filter((room) => room.length > 2);
   if (closedRooms.length === 0 || !(w > 0 && h > 0)) return layout;
 
@@ -62,17 +90,18 @@ export function computeLayout(
   const pitchX = w + joint;
   const pitchY = h + joint;
   const all = bounds(closedRooms.flat());
-  const originX = all.x + tileOffset.x;
-  const originY = all.y + tileOffset.y;
+  const origin = { x: all.x + tileOffset.x, y: all.y + tileOffset.y };
+  layout.frame.origin = origin;
 
   rooms.forEach((room, roomIndex) => {
     if (room.length < 3 || layout.tooManyTiles) return;
-    const box = bounds(room);
+    const turned = room.map((corner) => rotate(corner, -angle, origin));
+    const box = bounds(turned);
     // One extra tile per side covers the shift of the patterns.
-    const colStart = Math.floor((box.x - originX) / pitchX) - 1;
-    const colEnd = Math.ceil((box.x + box.w - originX) / pitchX) + 1;
-    const rowStart = Math.floor((box.y - originY) / pitchY) - 1;
-    const rowEnd = Math.ceil((box.y + box.h - originY) / pitchY) + 1;
+    const colStart = Math.floor((box.x - origin.x) / pitchX) - 1;
+    const colEnd = Math.ceil((box.x + box.w - origin.x) / pitchX) + 1;
+    const rowStart = Math.floor((box.y - origin.y) / pitchY) - 1;
+    const rowEnd = Math.ceil((box.y + box.h - origin.y) / pitchY) + 1;
 
     if ((colEnd - colStart) * (rowEnd - rowStart) > MAX_TILES) {
       layout.tooManyTiles = true;
@@ -83,24 +112,25 @@ export function computeLayout(
       for (let row = rowStart; row < rowEnd; row++) {
         const shift = patternShift(tileMode, col, row);
         const tile = {
-          x: originX + (col + shift.x) * pitchX,
-          y: originY + (row + shift.y) * pitchY,
+          x: origin.x + (col + shift.x) * pitchX,
+          y: origin.y + (row + shift.y) * pitchY,
           w,
           h,
         };
-        const shape = clipToRect(room, tile);
-        if (shape.length < 3) continue;
-        const narrowest = minWidth(shape);
-        const area = Math.abs(signedArea(shape));
+        const cut = clipToRect(turned, tile);
+        if (cut.length < 3) continue;
+        const narrowest = minWidth(cut);
+        const area = Math.abs(signedArea(cut));
         if (narrowest < MIN_PIECE_CM || area < MIN_PIECE_CM ** 2) continue;
 
-        const size = bounds(shape);
+        const size = bounds(cut);
         layout.pieces.push({
           room: roomIndex,
           col,
           row,
+          shape: cut.map((corner) => rotate(corner, angle, origin)),
           tile,
-          shape,
+          cut,
           width: size.w,
           height: size.h,
           minWidth: narrowest,

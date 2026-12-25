@@ -1,5 +1,7 @@
 import { P5CanvasInstance } from "react-p5-wrapper";
 import { Point } from "../../../../types/Plan";
+import { centroid } from "../layout/geometry";
+import { tileOutline } from "../layout/layout";
 import { InterfaceData } from "../TilePlanner";
 import { toScreenPos } from "../Window/UnitConverter";
 
@@ -24,12 +26,9 @@ export function showGrid(p5: P5CanvasInstance) {
 
   for (const { tile, shape, full, minWidth } of layout.pieces) {
     if (!full) {
-      const start = toScreenPos(tile);
-      const end = toScreenPos({ x: tile.x + tile.w, y: tile.y + tile.h });
       p5.noFill();
       p5.stroke(110);
-      p5.rectMode(p5.CORNERS);
-      p5.rect(start.x, start.y, end.x, end.y);
+      drawShape(p5, tileOutline(tile, layout.frame));
     }
     p5.stroke(0);
     p5.fill(full ? FULL : minWidth < narrowLimit ? NARROW : CUT);
@@ -49,7 +48,8 @@ export function showGrid(p5: P5CanvasInstance) {
       const size = Math.min(maxX - minX, maxY - minY, 22) * 0.7;
       if (size < 6) continue;
       p5.textSize(size);
-      p5.text(label, (minX + maxX) / 2, (minY + maxY) / 2);
+      const { x, y } = toScreenPos(centroid(shape));
+      p5.text(label, x, y);
     }
   }
 

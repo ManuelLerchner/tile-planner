@@ -39,9 +39,9 @@ export function groupLabel(index: number): string {
 }
 
 /** Equal for pieces that can be cut from the same template without flipping. */
-function shapeKey({ shape }: Piece): string {
-  const box = bounds(shape);
-  return shape
+function shapeKey({ cut }: Piece): string {
+  const box = bounds(cut);
+  return cut
     .map((p) => `${round(p.x - box.x)},${round(p.y - box.y)}`)
     .sort()
     .join(" ");
@@ -143,6 +143,6 @@ export function computeCutPlan(
   };
 }
 
-function isRectangle({ shape, width, height }: Piece): boolean {
-  return Math.abs(width * height - Math.abs(signedArea(shape))) < 0.01;
+function isRectangle({ cut, width, height }: Piece): boolean {
+  return Math.abs(width * height - Math.abs(signedArea(cut))) < 0.01;
 }
