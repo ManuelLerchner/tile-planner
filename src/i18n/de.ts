@@ -82,6 +82,19 @@ export const de: Translation = {
     narrow: "schmal",
     note: "Reststücke können an der Fuge eine Sägekante haben. Bei Formteilen steht das Außenmaß.",
   },
+  print: {
+    title: "Plan drucken",
+    orientation: "Seitenausrichtung",
+    auto: "Automatisch",
+    portrait: "Hochformat",
+    landscape: "Querformat",
+    tile: "Fliese",
+    joint: "Fuge",
+    pattern: "Muster",
+    area: "Fläche",
+    scale: "Maßstab",
+    legend: "Getönt: Zuschnitte, Außenmaß in cm. Wandlängen in cm.",
+  },
   help: {
     tools: "Werkzeuge",
     toolTexts: {

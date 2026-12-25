@@ -80,6 +80,19 @@ export const en = {
     narrow: "narrow",
     note: "Reused offcuts can leave a sawn edge at a joint. Shaped pieces list their outer size.",
   },
+  print: {
+    title: "Print plan",
+    orientation: "Page orientation",
+    auto: "Best fit",
+    portrait: "Portrait",
+    landscape: "Landscape",
+    tile: "Tile",
+    joint: "Joint",
+    pattern: "Pattern",
+    area: "Area",
+    scale: "Scale",
+    legend: "Shaded: cut tiles, outer size in cm. Wall lengths in cm.",
+  },
   help: {
     tools: "Tools",
     toolTexts: {

@@ -11,7 +11,7 @@ Hosted at: [https://tile-planner.manuellerchner.de/](https://tile-planner.manuel
 - Move the tiles around to find the best layout
 - Automatically calculate the amount of tiles needed
 - Store & Edit your plans
-- Create a printable PDF of your plan
+- Print the plan to scale on A4, or save it as PDF
 - Cut plan with numbered pieces, narrow-cut warnings and offcut reuse
 - Search for the tile position with the least waste
 - English and German
