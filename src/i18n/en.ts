@@ -1,9 +1,110 @@
 export const en = {
+  landing: {
+    title: "Tile Planner: free tile layout planner with cut list and 3D view",
+    description:
+      "Plan your floor tiles online for free. Draw any room, try brick and grid patterns, get the tile count and a cut list, and see the result in 3D. No login needed.",
+    heading: "Plan your tile layout before you cut",
+    intro:
+      "Draw the room, choose a tile and see every cut. Tile Planner counts the tiles you need, warns about narrow strips and shows the finished floor in 3D.",
+    start: "Try it without login",
+    signIn: "Sign in",
+    imageAlt: "Ray-traced 3D view of a tiled floor made in Tile Planner",
+    templates: "Start from a template",
+    stepsTitle: "How to plan your tile layout",
+    steps: [
+      {
+        title: "Draw the room",
+        text: "Set the corners with exact wall lengths, or start from a template and change it.",
+      },
+      {
+        title: "Choose tile and joint",
+        text: "Enter tile size, joint width and pattern. The plan updates as you type.",
+      },
+      {
+        title: "Find the best layout",
+        text: "Let the planner search for a starting point with few cuts, or move the tiles yourself.",
+      },
+      {
+        title: "Print and cut",
+        text: "Print the plan with the size of every cut and take it to the room.",
+      },
+    ],
+    print: {
+      title: "Print your tile layout to scale",
+      text: "Take the plan to the room as an A4 page or PDF. Every cut tile carries its size, and the 3D view can be added as a second page.",
+      pages: [
+        {
+          image: "/tile-layout-plan-print.webp",
+          alt: "Printable tile layout plan of a sunroom to scale with wall lengths and the size of every cut tile",
+          caption: "Tile layout to scale with all cut sizes",
+        },
+        {
+          image: "/terracotta-tile-3d-view-print.webp",
+          alt: "Printed 3D view of a sunroom floor with terracotta tiles and anthracite grout",
+          caption: "Optional second page with the ray-traced 3D view",
+        },
+      ],
+    },
+    features: [
+      {
+        title: "Tile calculator that knows your room",
+        text: "Counts full tiles, cut pieces and reusable offcuts for L-shapes, corners and angled walls.",
+      },
+      {
+        title: "Cut list and printable plan",
+        text: "See the size of every cut in cm. Print a clean A4 plan to scale, with the size written on each cut tile.",
+      },
+      {
+        title: "Best starting point",
+        text: "Tries every wall and corner, keeps as many tiles whole as possible and avoids narrow cuts, grout joints included.",
+      },
+      {
+        title: "3D tile visualizer",
+        text: "Step into the room with marble, concrete or terracotta, then render a ray-traced photo in your browser.",
+      },
+    ],
+    faqTitle: "Questions",
+    faq: [
+      {
+        question: "How many tiles do I need?",
+        answer:
+          "Draw the room and enter the tile size and joint width. The cut plan shows how many tiles to buy when offcuts are reused, and adds 10% spare for breakage and later repairs.",
+      },
+      {
+        question: "Where should I start laying tiles?",
+        answer:
+          "It depends on the room. A full tile along one wall saves cuts but can leave a narrow strip on the other side. The planner tries every wall and corner and picks a layout with few cuts, where a narrow one counts as much as three ordinary ones.",
+      },
+      {
+        question: "How do I avoid narrow cuts at the wall?",
+        answer:
+          "Shift the layout so that the strip at the wall gets wider. The planner marks every cut below a width you choose in red, and shows the new sizes as soon as you move the tiles.",
+      },
+      {
+        question: "Which tile patterns can I plan?",
+        answer:
+          "Straight grid and half-offset brick patterns in both directions, with any rectangular tile size.",
+      },
+      {
+        question: "Is Tile Planner free?",
+        answer:
+          "Yes. The demo works without an account. Sign in with Google if you want to store several projects.",
+      },
+    ],
+  },
   login: {
     title: "Welcome back",
     text: "Sign in to manage your tile projects",
     google: "Continue with Google",
     pageTitle: "Sign in | Tile Planner",
+  },
+  notFound: {
+    pageTitle: "Page not found | Tile Planner",
+    title: "This page is missing",
+    text: "The address may be mistyped, or the page has moved.",
+    home: "Home",
+    projects: "Your projects",
+    demo: "Open the demo",
   },
   dashboard: {
     pageTitle: "Projects | Tile Planner",
@@ -12,6 +113,8 @@ export const en = {
     loadError: "Could not load your projects.",
     retry: "Try again",
     signOut: "Sign out",
+    homepage: "Homepage",
+    demo: "Demo",
     newProject: "New project",
     newProjectText: "Draw a room, plan the tiles",
     noRoom: "No room drawn yet",
@@ -125,6 +228,29 @@ export const en = {
     noWebGL: "The 3D view needs WebGL 2, which this browser does not offer.",
     photoError: "Ray tracing failed:",
     empty: "Draw a closed room first, then come back to see it in 3D.",
+  },
+  demo: {
+    label: "Demo plan",
+    reset: "Reset",
+    note: "Changes stay in this browser.",
+    pageTitle: (name: string) =>
+      `${name} tile layout example | Free Tile Planner demo`,
+    pageDescription: (text: string) =>
+      `${text} Edit this tile layout online: cut list, tile count and 3D view, no login needed.`,
+    templates: {
+      bathroom: {
+        name: "Bathroom",
+        description: "Marble 60 × 30 cm in a brick pattern, with a pipe chase.",
+      },
+      kitchen: {
+        name: "L-shaped kitchen",
+        description: "Large 60 × 60 cm concrete tiles around a corner.",
+      },
+      sunroom: {
+        name: "Sunroom",
+        description: "Terracotta 30 × 30 cm meeting two angled walls.",
+      },
+    },
   },
   help: {
     tools: "Tools",

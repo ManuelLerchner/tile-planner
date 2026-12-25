@@ -1,8 +1,14 @@
 # Tile Planner
 
-A project built for my Dad to help him plan his next tile project. It is a simple web app that allows him to draw a floor plan and place tiles into it.
+A free online tile layout planner. Draw a room, choose a tile, and get the tile count, a cut plan, a printout to scale and a 3D view. I built it for my Dad to help him plan his next tile project.
 
-Hosted at: [https://tile-planner.manuellerchner.de/](https://tile-planner.manuellerchner.de/)
+**[Open Tile Planner](https://tile-planner.manuellerchner.de/en/tile-planner)** · [Try the demo without login](https://tile-planner.manuellerchner.de/demo) · [Fliesenplaner auf Deutsch](https://tile-planner.manuellerchner.de/)
+
+![Tile Planner editor with the layout of a sunroom and its cut plan](docs/tile-planner-editor.webp)
+
+| Print to scale | 3D view |
+| --- | --- |
+| ![Printed tile layout plan of a sunroom with the size of every cut tile](public/tile-layout-plan-print.webp) | ![Ray-traced 3D view of a terracotta tile floor with anthracite grout](public/tile-planner-3d.jpg) |
 
 ## Features
 
@@ -13,9 +19,9 @@ Hosted at: [https://tile-planner.manuellerchner.de/](https://tile-planner.manuel
 - Store & Edit your plans
 - Print the plan to scale on A4, or save it as PDF
 - Cut plan with numbered pieces, narrow-cut warnings and offcut reuse
-- Search for the tile position with the least waste
+- Search for the layout with the fewest cuts
 - 3D view with ray-traced photos
-- English and German
+- Demo without login, in English and German
 
 ## Database
 
@@ -34,13 +40,3 @@ npx supabase migration repair --status applied 20230408000000
 ```
 
 `npx supabase migration new <name>` creates the file for the next change.
-
-## Demo Images
-
-![image](https://user-images.githubusercontent.com/54124311/230743027-bc21c573-185d-4827-a559-b180d040168c.png)
-
-![image](https://user-images.githubusercontent.com/54124311/230743005-0d89e1f2-d45d-42f1-8028-cff4cbb5ef68.png)
-
-![image](https://user-images.githubusercontent.com/54124311/231230075-6dbc4056-6f36-40ef-860c-f5ee5b08afc1.png)
-
-
