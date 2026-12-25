@@ -44,7 +44,11 @@ export const InterfaceData = {
   tileMode: "Straight" as TileMode,
   grout: 0,
   narrowLimit: 0,
-  layout: { pieces: [], tooManyTiles: false } as Layout,
+  layout: {
+    frame: { origin: { x: 0, y: 0 }, angle: 0 },
+    pieces: [],
+    tooManyTiles: false,
+  } as Layout,
   cutPlan: undefined as CutPlan | undefined,
   onPlanChange: undefined as
     | ((change: Pick<Plan, "mesh" | "tileOffset">) => void)

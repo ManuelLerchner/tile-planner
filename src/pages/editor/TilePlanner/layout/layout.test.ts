@@ -1,7 +1,12 @@
 import { Point } from "../../../../types/Plan";
 import { computeCutPlan, CutPlan, groupLabel, packCuts, tileNeed } from "./cutPlan";
 import { centroid, clipToRect, minWidth, signedArea } from "./geometry";
-import { computeLayout, LayoutOptions, WILD_SHIFTS } from "./layout";
+import {
+  computeLayout,
+  LayoutOptions,
+  tileOutline,
+  WILD_SHIFTS,
+} from "./layout";
 import { findBestOffset } from "./optimize";
 
 const rect = (w: number, h: number, x = 0, y = 0): Point[] => [
@@ -19,7 +24,13 @@ const options = (over: Partial<LayoutOptions> = {}): LayoutOptions => ({
   ...over,
 });
 
-const PATTERNS = ["Straight", "Interlaced 1", "Interlaced 2", "Wild"] as const;
+const PATTERNS = [
+  "Straight",
+  "Interlaced 1",
+  "Interlaced 2",
+  "Wild",
+  "Diagonal",
+] as const;
 
 const L_ROOM = [
   { x: 0, y: 0 },
@@ -34,6 +45,26 @@ const covered = (pieces: { shape: Point[] }[]) =>
   pieces.reduce((sum, p) => sum + Math.abs(signedArea(p.shape)), 0);
 
 describe("computeLayout", () => {
+  test("lays diagonal tiles at 45 degrees and measures cuts along the tile", () => {
+    const diagonal = 25 * Math.SQRT2;
+    const { pieces, frame } = computeLayout(
+      [rect(4 * diagonal, 4 * diagonal)],
+      options({ tileMode: "Diagonal" })
+    );
+    const full = pieces.filter((p) => p.full);
+    const cuts = pieces.filter((p) => !p.full);
+    // Tile corners meet the walls: only halves along them.
+    expect(full).toHaveLength(24);
+    expect(cuts).toHaveLength(16);
+    for (const cut of cuts) {
+      expect(cut.width).toBeCloseTo(25);
+      expect(cut.height).toBeCloseTo(25);
+      expect(Math.abs(signedArea(cut.shape))).toBeCloseTo((25 * 25) / 2);
+    }
+    const [a, c] = tileOutline(full[0].tile, frame);
+    expect(Math.abs(c.x - a.x)).toBeCloseTo(Math.abs(c.y - a.y));
+  });
+
   test("keeps the joints of the wild pattern apart, also where it repeats", () => {
     const gap = (i: number, step: number) => {
       const next = WILD_SHIFTS[(i + step) % WILD_SHIFTS.length];
@@ -107,7 +138,7 @@ describe("computeLayout", () => {
     const bad = options({ tileDims: [NaN, 25] });
     expect(computeLayout([rect(100, 100)], bad).pieces).toEqual([]);
     const tiny = options({ tileDims: [0.5, 0.5] });
-    expect(computeLayout([rect(1000, 1000)], tiny)).toEqual({
+    expect(computeLayout([rect(1000, 1000)], tiny)).toMatchObject({
       pieces: [],
       tooManyTiles: true,
     });

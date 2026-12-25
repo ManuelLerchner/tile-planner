@@ -26,8 +26,9 @@ const toShape = (points: Point[]) =>
   new THREE.Shape(points.map((p) => new THREE.Vector2(p.x * M, p.y * M)));
 
 function floorGeometry(layout: Layout, tone: number) {
-  const geometries = layout.pieces.flatMap(({ shape, col, row, tile }) => {
-    const face = clipToRect(shape, {
+  const { origin, angle } = layout.frame;
+  const geometries = layout.pieces.flatMap(({ cut, col, row, tile }) => {
+    const face = clipToRect(cut, {
       x: tile.x + EDGE,
       y: tile.y + EDGE,
       w: tile.w - 2 * EDGE,
@@ -54,6 +55,9 @@ function floorGeometry(layout: Layout, tone: number) {
       colors.set([shade, shade, shade, 1], i * 4);
     }
     geometry.setAttribute("color", new THREE.BufferAttribute(colors, 4));
+    geometry.translate(-origin.x * M, -origin.y * M, 0);
+    geometry.rotateZ(angle);
+    geometry.translate(origin.x * M, origin.y * M, 0);
     geometry.rotateX(-Math.PI / 2);
     geometry.translate(0, -TILE_THICKNESS, 0);
     return [geometry];

@@ -1,7 +1,7 @@
 import { Point } from "../../../../types/Plan";
 import { computeCutPlan } from "./cutPlan";
-import { bounds } from "./geometry";
-import { computeLayout, LayoutOptions } from "./layout";
+import { bounds, rotate } from "./geometry";
+import { computeLayout, LayoutOptions, patternAngle } from "./layout";
 
 /** Total clipped tiles across all candidates; keeps the search under ~1 s. */
 const TILE_BUDGET = 200000;
@@ -10,6 +10,8 @@ const TILE_BUDGET = 200000;
  * easily and look bad, but should not cost whole tiles all over the room.
  */
 const NARROW_PENALTY = 2;
+
+const ZERO = { x: 0, y: 0 };
 
 const mod = (value: number, period: number) =>
   ((value % period) + period) % period;
@@ -71,6 +73,11 @@ export function findBestOffset(
   if (corners.length === 0 || current.tooManyTiles) return options.tileOffset;
 
   const box = bounds(corners);
+  const angle = patternAngle(options.tileMode);
+  // Search along the tile edges, where the pattern repeats.
+  const walls = corners.map((corner) =>
+    rotate({ x: corner.x - box.x, y: corner.y - box.y }, -angle, ZERO)
+  );
   const [w, h] = options.tileDims;
   const pitchX = w + options.grout;
   const pitchY = h + options.grout;
@@ -78,14 +85,14 @@ export function findBestOffset(
   const perAxis = Math.min(40, Math.max(4, Math.floor(Math.sqrt(evaluations))));
 
   const xs = candidates(
-    corners.map((c) => c.x - box.x),
+    walls.map((c) => c.x),
     w,
     pitchX,
     options.tileMode === "Interlaced 2" ? 2 * pitchX : pitchX,
     perAxis
   );
   const ys = candidates(
-    corners.map((c) => c.y - box.y),
+    walls.map((c) => c.y),
     h,
     pitchY,
     options.tileMode === "Interlaced 1" ? 2 * pitchY : pitchY,
@@ -96,7 +103,7 @@ export function findBestOffset(
   let bestScore = score(best);
   for (const x of xs) {
     for (const y of ys) {
-      const candidate = { x, y };
+      const candidate = rotate({ x, y }, angle, ZERO);
       const candidateScore = score(candidate);
       if (isBetter(candidateScore, bestScore)) {
         best = candidate;
