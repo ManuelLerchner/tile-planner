@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://tile-planner.manuellerchner.de/</loc>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-planner-3d.jpg</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/fliesen-verlegeplan-drucken.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/terrakotta-fliesen-3d-ansicht.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://tile-planner.manuellerchner.de/en/tile-planner</loc>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-planner-3d.jpg</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-layout-plan-print.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/terracotta-tile-3d-view-print.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://tile-planner.manuellerchner.de/demo/bathroom</loc></url>
+  <url><loc>https://tile-planner.manuellerchner.de/demo/kitchen</loc></url>
+  <url><loc>https://tile-planner.manuellerchner.de/demo/sunroom</loc></url>
+</urlset>

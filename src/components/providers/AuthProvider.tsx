@@ -102,7 +102,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, [location.pathname]);
 
   useEffect(() => {
-    if (user) {
+    // Other pages handle a signed-in user themselves; navigating here as well
+    // would undo their redirects.
+    if (user && location.pathname.startsWith("/auth")) {
       navigate(returnTo);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

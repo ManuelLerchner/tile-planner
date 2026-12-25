@@ -1,11 +1,83 @@
 import { Translation } from "./en";
 
 export const de: Translation = {
+  landing: {
+    title: "Fliesenplaner online: kostenloser Verlegeplan mit Schnittliste und 3D",
+    description:
+      "Fliesen online planen, kostenlos und ohne Anmeldung. Raum zeichnen, Verlegemuster testen, Fliesenbedarf und Verschnitt berechnen, Plan im Maßstab drucken und in 3D ansehen.",
+    heading: "Fliesen planen, bevor du schneidest",
+    intro:
+      "Zeichne den Raum, wähle eine Fliese und sieh jeden Schnitt. Der Fliesenplaner berechnet den Bedarf, warnt vor schmalen Streifen und zeigt den fertigen Boden in 3D.",
+    start: "Ohne Anmeldung testen",
+    signIn: "Anmelden",
+    imageAlt: "3D-Ansicht eines gefliesten Bodens aus dem Fliesenplaner",
+    templates: "Mit einer Vorlage starten",
+    print: {
+      title: "Verlegeplan im Maßstab drucken",
+      text: "Nimm den Plan als A4-Seite oder PDF mit in den Raum. Auf jeder geschnittenen Fliese steht ihr Maß, und die 3D-Ansicht kommt auf Wunsch als zweite Seite dazu.",
+      pages: [
+        {
+          image: "/fliesen-verlegeplan-drucken.webp",
+          alt: "Druckbarer Verlegeplan für einen Wintergarten im Maßstab mit Wandlängen und dem Maß jeder geschnittenen Fliese",
+          caption: "Verlegeplan im Maßstab mit allen Zuschnitten",
+        },
+        {
+          image: "/terrakotta-fliesen-3d-ansicht.webp",
+          alt: "Gedruckte 3D-Ansicht eines Wintergartens mit Terrakottafliesen und Fuge in Anthrazit",
+          caption: "Optionale zweite Seite mit der 3D-Ansicht als Raytracing-Foto",
+        },
+      ],
+    },
+    features: [
+      {
+        title: "Fliesenrechner für deinen Raum",
+        text: "Zählt ganze Fliesen, Zuschnitte und nutzbare Reststücke, auch bei L-Form, Ecken und schrägen Wänden.",
+      },
+      {
+        title: "Schnittliste und Plan zum Ausdrucken",
+        text: "Sieh das Maß jedes Zuschnitts in cm. Drucke einen klaren A4-Plan im Maßstab, mit dem Maß auf jeder geschnittenen Fliese.",
+      },
+      {
+        title: "Der beste Startpunkt",
+        text: "Probiert jede Wand und Ecke aus, lässt möglichst viele Fliesen ganz und vermeidet schmale Schnitte, Fugen eingerechnet.",
+      },
+      {
+        title: "Fliesen in 3D ansehen",
+        text: "Stell dich in den Raum mit Marmor, Betonoptik oder Terrakotta und erstelle ein Foto mit Raytracing direkt im Browser.",
+      },
+    ],
+    faqTitle: "Häufige Fragen",
+    faq: [
+      {
+        question: "Wie viele Fliesen brauche ich?",
+        answer:
+          "Zeichne den Raum und gib Fliesengröße und Fugenbreite ein. Der Schnittplan zeigt, wie viele Fliesen du kaufen musst, wenn du Reststücke nutzt, und rechnet 10 % Reserve für Bruch und spätere Reparaturen dazu.",
+      },
+      {
+        question: "Welche Verlegemuster gibt es?",
+        answer:
+          "Kreuzfuge und Halbverband in beide Richtungen, mit jeder rechteckigen Fliesengröße.",
+      },
+      {
+        question: "Ist der Fliesenplaner kostenlos?",
+        answer:
+          "Ja. Die Demo läuft ohne Konto. Melde dich mit Google an, wenn du mehrere Projekte speichern möchtest.",
+      },
+    ],
+  },
   login: {
     title: "Willkommen zurück",
     text: "Melde dich an, um deine Fliesenprojekte zu verwalten",
     google: "Weiter mit Google",
     pageTitle: "Anmelden | Tile Planner",
+  },
+  notFound: {
+    pageTitle: "Seite nicht gefunden | Tile Planner",
+    title: "Diese Seite fehlt",
+    text: "Vielleicht ist die Adresse falsch geschrieben oder die Seite umgezogen.",
+    home: "Startseite",
+    projects: "Deine Projekte",
+    demo: "Demo öffnen",
   },
   dashboard: {
     pageTitle: "Projekte | Tile Planner",
@@ -14,6 +86,8 @@ export const de: Translation = {
     loadError: "Deine Projekte konnten nicht geladen werden.",
     retry: "Nochmal versuchen",
     signOut: "Abmelden",
+    homepage: "Startseite",
+    demo: "Demo",
     newProject: "Neues Projekt",
     newProjectText: "Raum zeichnen, Fliesen planen",
     noRoom: "Noch kein Raum gezeichnet",
@@ -128,6 +202,29 @@ export const de: Translation = {
       "Die 3D-Ansicht braucht WebGL 2, das dieser Browser nicht unterstützt.",
     photoError: "Raytracing fehlgeschlagen:",
     empty: "Zeichne zuerst einen geschlossenen Raum, dann siehst du ihn in 3D.",
+  },
+  demo: {
+    label: "Demo-Plan",
+    reset: "Zurücksetzen",
+    note: "Änderungen bleiben in diesem Browser.",
+    pageTitle: (name) => `${name} fliesen: Beispiel-Verlegeplan | Fliesenplaner`,
+    pageDescription: (text) =>
+      `${text} Verlegeplan online bearbeiten: Schnittliste, Fliesenbedarf und 3D-Ansicht, ohne Anmeldung.`,
+    templates: {
+      bathroom: {
+        name: "Badezimmer",
+        description:
+          "Marmor 60 × 30 cm im Halbverband, mit Installationsschacht.",
+      },
+      kitchen: {
+        name: "L-förmige Küche",
+        description: "Große Fliesen 60 × 60 cm in Betonoptik, über Eck verlegt.",
+      },
+      sunroom: {
+        name: "Wintergarten",
+        description: "Terrakotta 30 × 30 cm an zwei schrägen Wänden.",
+      },
+    },
   },
   help: {
     tools: "Werkzeuge",
