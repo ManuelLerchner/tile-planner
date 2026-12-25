@@ -1,1 +1,1 @@
-export type TileMode = "Interlaced 1" | "Interlaced 2"| "Straight";
+export type TileMode = "Straight" | "Interlaced 1" | "Interlaced 2" | "Wild";

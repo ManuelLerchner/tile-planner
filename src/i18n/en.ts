@@ -83,7 +83,7 @@ export const en = {
       {
         question: "Which tile patterns can I plan?",
         answer:
-          "Straight grid and half-offset brick patterns in both directions, with any rectangular tile size.",
+          "Straight grid, half-offset brick patterns in both directions and a random offset, with any rectangular tile size.",
       },
       {
         question: "Is Tile Planner free?",
@@ -178,6 +178,7 @@ export const en = {
       Straight: "Straight",
       "Interlaced 1": "Brick, rows",
       "Interlaced 2": "Brick, columns",
+      Wild: "Random offset",
     },
   },
   cutPlan: {

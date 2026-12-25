@@ -1,7 +1,7 @@
 import { Point } from "../../../../types/Plan";
 import { computeCutPlan, CutPlan, groupLabel, packCuts, tileNeed } from "./cutPlan";
 import { centroid, clipToRect, minWidth, signedArea } from "./geometry";
-import { computeLayout, LayoutOptions } from "./layout";
+import { computeLayout, LayoutOptions, WILD_SHIFTS } from "./layout";
 import { findBestOffset } from "./optimize";
 
 const rect = (w: number, h: number, x = 0, y = 0): Point[] => [
@@ -19,6 +19,8 @@ const options = (over: Partial<LayoutOptions> = {}): LayoutOptions => ({
   ...over,
 });
 
+const PATTERNS = ["Straight", "Interlaced 1", "Interlaced 2", "Wild"] as const;
+
 const L_ROOM = [
   { x: 0, y: 0 },
   { x: 300, y: 0 },
@@ -32,6 +34,29 @@ const covered = (pieces: { shape: Point[] }[]) =>
   pieces.reduce((sum, p) => sum + Math.abs(signedArea(p.shape)), 0);
 
 describe("computeLayout", () => {
+  test("keeps the joints of the wild pattern apart, also where it repeats", () => {
+    const gap = (i: number, step: number) => {
+      const next = WILD_SHIFTS[(i + step) % WILD_SHIFTS.length];
+      const distance = Math.abs(WILD_SHIFTS[i] - next);
+      return Math.min(distance, 1 - distance);
+    };
+    WILD_SHIFTS.forEach((_, i) => {
+      expect(gap(i, 1)).toBeGreaterThan(0.249);
+      expect(gap(i, 2)).toBeGreaterThan(0.149);
+    });
+  });
+
+  test("shifts the rows of the wild pattern above the origin too", () => {
+    const { pieces } = computeLayout(
+      [rect(250, 250)],
+      options({ tileMode: "Wild", tileOffset: { x: 0, y: 100 } })
+    );
+    const shiftOf = (row: number) =>
+      (pieces.find((p) => p.row === row)!.tile.x / 25 + 10) % 1;
+    expect(shiftOf(-1)).toBeCloseTo(0.7);
+    expect(shiftOf(-4)).toBeCloseTo(0.85);
+  });
+
   test("does not count tiles that only touch a wall", () => {
     const { pieces } = computeLayout([rect(100, 100)], options());
     expect(pieces).toHaveLength(16);
@@ -48,7 +73,7 @@ describe("computeLayout", () => {
     }
   });
 
-  test.each(["Straight", "Interlaced 1", "Interlaced 2"] as const)(
+  test.each(PATTERNS)(
     "%s covers a concave room exactly, in either winding",
     (tileMode) => {
       const opts = options({ tileMode, tileOffset: { x: -7, y: -4 } });
@@ -189,7 +214,7 @@ describe("findBestOffset", () => {
     expect(plan.narrowPieces).toBe(0);
   });
 
-  test.each(["Straight", "Interlaced 1", "Interlaced 2"] as const)(
+  test.each(PATTERNS)(
     "never gets worse (%s)",
     (tileMode) => {
       const opts = options({ tileMode, tileDims: [60, 30], grout: 0.3 });
