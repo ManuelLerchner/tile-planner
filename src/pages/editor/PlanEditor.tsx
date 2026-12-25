@@ -1,5 +1,7 @@
 import {
+  lazy,
   ReactNode,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -8,9 +10,11 @@ import {
 } from "react";
 import { ReactP5Wrapper } from "react-p5-wrapper";
 import HelpModal from "../../components/HelpModal";
+import { useLanguage } from "../../i18n/LanguageProvider";
 import { InteractTool, Tools } from "../../types/InteractMode";
 import { MarkerMode } from "../../types/MarkerMode";
 import { Plan } from "../../types/Plan";
+import { DEFAULT_LOOK, Look } from "./Room3D/look";
 import { roomsFromMesh } from "./TilePlanner/data/rooms";
 import { computeCutPlan, tileNeed } from "./TilePlanner/layout/cutPlan";
 import { computeLayout } from "./TilePlanner/layout/layout";
@@ -20,10 +24,13 @@ import CutPlanPanel from "./layout/CutPlanPanel";
 import EditorLayout from "./layout/EditorLayout";
 import PrintDialog from "./print/PrintDialog";
 
+const Room3D = lazy(() => import("./Room3D/Room3D"));
+
 const AUTOSAVE_MS = 20000;
 
 export default function PlanEditor({
   initialPlan,
+  initialLook = DEFAULT_LOOK,
   name,
   description,
   onSave,
@@ -32,6 +39,7 @@ export default function PlanEditor({
   banner,
 }: {
   initialPlan: Plan;
+  initialLook?: Look;
   name: string;
   description: string;
   onSave: (plan: Plan) => Promise<void>;
@@ -45,8 +53,11 @@ export default function PlanEditor({
   const [plan, setPlan] = useState<Plan>(() =>
     JSON.parse(JSON.stringify(initialPlan))
   );
+  const { t } = useLanguage();
   const [showHelp, setShowHelp] = useState(false);
   const [showPrint, setShowPrint] = useState(false);
+  const [show3D, setShow3D] = useState(false);
+  const [look, setLook] = useState(initialLook);
   const [showCutPlan, setShowCutPlan] = useState(
     // On a phone it would take the space the plan needs.
     () => window.matchMedia("(min-width: 768px)").matches
@@ -89,6 +100,7 @@ export default function PlanEditor({
     <EditorLayout
       interactTool={interactTool}
       setInteractTool={(tool) => {
+        setShow3D(false);
         setInteractTool(tool);
         // Aligning is about the cuts, so show how they change.
         if (tool.name === "Align") setShowCutPlan(true);
@@ -102,6 +114,8 @@ export default function PlanEditor({
       onPrint={() => setShowPrint(true)}
       onEditDetails={onEditDetails}
       setShowHelp={setShowHelp}
+      show3D={show3D}
+      setShow3D={setShow3D}
       showCutPlan={showCutPlan}
       setShowCutPlan={setShowCutPlan}
       save={save}
@@ -131,6 +145,7 @@ export default function PlanEditor({
           rooms={rooms}
           layout={layout}
           cutPlan={cutPlan}
+          look={look}
           onClose={() => setShowPrint(false)}
         />
       )}
@@ -154,6 +169,22 @@ export default function PlanEditor({
           onPlanChange={change}
         />
       </div>
+
+      {show3D && (
+        <div className="absolute inset-0">
+          <Suspense
+            fallback={<p className="p-6 text-slate-300">{t.editor.loading3D}</p>}
+          >
+            <Room3D
+              rooms={rooms}
+              layout={layout}
+              name={name}
+              look={look}
+              setLook={setLook}
+            />
+          </Suspense>
+        </div>
+      )}
     </EditorLayout>
   );
 }

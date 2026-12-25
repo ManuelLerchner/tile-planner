@@ -14,6 +14,7 @@ Hosted at: [https://tile-planner.manuellerchner.de/](https://tile-planner.manuel
 - Print the plan to scale on A4, or save it as PDF
 - Cut plan with numbered pieces, narrow-cut warnings and offcut reuse
 - Search for the tile position with the least waste
+- 3D view with ray-traced photos
 - English and German
 
 ## Database

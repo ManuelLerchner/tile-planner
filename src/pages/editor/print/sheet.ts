@@ -51,6 +51,12 @@ export function layoutSheet(
   return room.w > room.h ? landscape : portrait;
 }
 
+/** Space for the 3D picture between the header and its caption, in mm. */
+export function photoArea(orientation: Orientation) {
+  const { width, height } = PAPER[orientation];
+  return { width: width - 2 * MARGIN, height: height - 2 * MARGIN - 26 };
+}
+
 /** Length in cm of a scale bar that stays between about 10 and 50 mm. */
 export function scaleBar(scale: number): number {
   return (

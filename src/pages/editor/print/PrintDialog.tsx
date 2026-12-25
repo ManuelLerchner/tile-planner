@@ -2,8 +2,11 @@ import { ComponentProps, useEffect, useMemo, useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
 import { useLanguage } from "../../../i18n/LanguageProvider";
 import { bounds } from "../TilePlanner/layout/geometry";
+import { Look } from "../Room3D/look";
+import PhotoSheet from "./PhotoSheet";
 import PrintSheet from "./PrintSheet";
 import { layoutSheet, Orientation, PAPER } from "./sheet";
+import { useRoomPhoto } from "./useRoomPhoto";
 
 const PX_PER_MM = 96 / 25.4;
 /** Space the dialog needs around the page, in px. */
@@ -20,13 +23,15 @@ function previewZoom({ width, height }: { width: number; height: number }) {
 
 export default function PrintDialog({
   rooms,
+  look,
   onClose,
   ...content
-}: { onClose: () => void } & Omit<
+}: { look: Look; onClose: () => void } & Omit<
   ComponentProps<typeof PrintSheet>,
   "sheet"
 >) {
   const { t } = useLanguage();
+  const [withPhoto, setWithPhoto] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
   const [orientation, setOrientation] = useState<Orientation | "auto">("auto");
   const closedRooms = useMemo(
@@ -37,6 +42,14 @@ export default function PrintDialog({
   const sheet = empty
     ? undefined
     : layoutSheet(bounds(closedRooms.flat()), orientation);
+
+  const photo = useRoomPhoto(
+    withPhoto && !empty,
+    sheet?.orientation ?? "portrait",
+    closedRooms,
+    content.layout,
+    look
+  );
 
   const print = useReactToPrint({
     content: () => sheetRef.current,
@@ -64,6 +77,15 @@ export default function PrintDialog({
       >
         <div className="flex flex-wrap items-center gap-3 mb-4">
           <h2 className="text-lg font-semibold mr-auto">{t.print.title}</h2>
+          <label className="flex items-center gap-2 text-sm cursor-pointer">
+            <input
+              type="checkbox"
+              className="w-4 h-4 accent-teal-500"
+              checked={withPhoto}
+              onChange={(e) => setWithPhoto(e.target.checked)}
+            />
+            {t.print.withPhoto}
+          </label>
           <select
             aria-label={t.print.orientation}
             className="bg-slate-700 border border-slate-600 rounded-lg px-2 py-1.5 text-sm"
@@ -90,6 +112,15 @@ export default function PrintDialog({
             {t.editor.print}
           </button>
         </div>
+        {withPhoto && !empty && (
+          <p className="-mt-1 mb-3 text-sm text-slate-300" role="status">
+            {photo.error
+              ? `${t.room.photoError} ${photo.error}`
+              : photo.percent < 100
+              ? `${t.room.tracing(photo.percent)}. ${t.print.photoPending}`
+              : t.room.ready}
+          </p>
+        )}
         {sheet ? (
           <div
             className="overflow-y-auto"
@@ -101,6 +132,17 @@ export default function PrintDialog({
             >
               <div ref={sheetRef} className="space-y-6 print:space-y-0">
                 <PrintSheet rooms={closedRooms} sheet={sheet} {...content} />
+                {withPhoto && (
+                  <div style={{ breakBefore: "page" }}>
+                    <PhotoSheet
+                      name={content.name}
+                      description={content.description}
+                      orientation={sheet.orientation}
+                      look={look}
+                      image={photo.image}
+                    />
+                  </div>
+                )}
               </div>
             </div>
           </div>
