@@ -13,7 +13,8 @@ export default function ProjectCard({
   onEdit,
 }: {
   project: Project;
-  onEdit: () => void;
+  /** Omitted for projects that may only be viewed. */
+  onEdit?: () => void;
 }) {
   const navigate = useNavigate();
   const { language, t } = useLanguage();
@@ -29,7 +30,7 @@ export default function ProjectCard({
 
   return (
     <>
-      {showEdit && (
+      {showEdit && onEdit && (
         <EditProjectModal
           projectId={project.id}
           setShowEdit={setShowEdit}
@@ -58,17 +59,19 @@ export default function ProjectCard({
               {[date, project.description].filter(Boolean).join(" · ")}
             </p>
           </div>
-          <button
-            aria-label={t.project.edit}
-            className="ml-3 p-1.5 rounded-lg text-slate-400 hover:text-teal-400 hover:bg-slate-700 transition-colors flex-shrink-0"
-            onMouseDown={(e) => e.stopPropagation()}
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowEdit(true);
-            }}
-          >
-            <Edit fontSize="small" />
-          </button>
+          {onEdit && (
+            <button
+              aria-label={t.project.edit}
+              className="ml-3 p-1.5 rounded-lg text-slate-400 hover:text-teal-400 hover:bg-slate-700 transition-colors flex-shrink-0"
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowEdit(true);
+              }}
+            >
+              <Edit fontSize="small" />
+            </button>
+          )}
         </div>
       </div>
     </>

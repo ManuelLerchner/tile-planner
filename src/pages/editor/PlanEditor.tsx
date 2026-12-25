@@ -26,6 +26,8 @@ import PrintDialog from "./print/PrintDialog";
 
 const Room3D = lazy(() => import("./Room3D/Room3D"));
 
+/** Only moves the view. */
+const HAND = Tools[0];
 const AUTOSAVE_MS = 20000;
 
 export default function PlanEditor({
@@ -42,7 +44,8 @@ export default function PlanEditor({
   initialLook?: Look;
   name: string;
   description: string;
-  onSave: (plan: Plan) => Promise<void>;
+  /** Omitted for plans that may only be viewed. */
+  onSave?: (plan: Plan) => Promise<void>;
   /** Omitted when there is no project whose details could be edited. */
   onEditDetails?: () => void;
   /** Navigation of the site; replaces the logo and links of the editor. */
@@ -64,7 +67,9 @@ export default function PlanEditor({
   );
   const [narrowLimit, setNarrowLimit] = useState(5);
   const [drawLength, setDrawLength] = useState(100);
-  const [interactTool, setInteractTool] = useState<InteractTool>(Tools[1]);
+  const [interactTool, setInteractTool] = useState<InteractTool>(
+    onSave ? Tools[1] : HAND
+  );
   const [markerMode, setMarkerMode] = useState<MarkerMode>("Ortho");
 
   const change = useCallback(
@@ -79,22 +84,24 @@ export default function PlanEditor({
     [layout, narrowLimit]
   );
 
-  const save = useCallback(() => onSave(plan), [onSave, plan]);
+  const readOnly = !onSave;
+  const save = useCallback(async () => onSave?.(plan), [onSave, plan]);
 
   // A ref keeps edits from restarting the timer and postponing the save.
   const latestSave = useRef(save);
   latestSave.current = save;
   useEffect(() => {
+    if (readOnly) return;
     const interval = setInterval(
       () => latestSave.current().catch(console.error),
       AUTOSAVE_MS
     );
     return () => clearInterval(interval);
-  }, []);
+  }, [readOnly]);
 
   useEffect(() => {
-    setInteractTool(Tools[1]);
-  }, [markerMode, drawLength]);
+    if (!readOnly) setInteractTool(Tools[1]);
+  }, [markerMode, drawLength, readOnly]);
 
   return (
     <EditorLayout
@@ -118,7 +125,8 @@ export default function PlanEditor({
       setShow3D={setShow3D}
       showCutPlan={showCutPlan}
       setShowCutPlan={setShowCutPlan}
-      save={save}
+      save={readOnly ? undefined : save}
+      readOnly={readOnly}
       header={header}
       banner={banner}
       sidePanel={
@@ -129,8 +137,13 @@ export default function PlanEditor({
             tooManyTiles={layout.tooManyTiles}
             narrowLimit={narrowLimit}
             setNarrowLimit={setNarrowLimit}
-            onOptimize={() =>
-              change({ tileOffset: findBestOffset(rooms, plan, narrowLimit) })
+            onOptimize={
+              readOnly
+                ? undefined
+                : () =>
+                    change({
+                      tileOffset: findBestOffset(rooms, plan, narrowLimit),
+                    })
             }
           />
         )

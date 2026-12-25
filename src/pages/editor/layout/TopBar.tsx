@@ -31,7 +31,7 @@ export default function TopBar({
   showCutPlan: boolean;
   setShowCutPlan: (show: boolean) => void;
   setShowHelp: React.Dispatch<React.SetStateAction<boolean>>;
-  save: () => Promise<void>;
+  save?: () => Promise<void>;
 }) {
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -102,18 +102,20 @@ export default function TopBar({
           label={t.editor.print}
           onClick={onPrint}
         />
-        <Action
-          icon={<SaveIcon style={{ fontSize: "1.5rem" }} />}
-          label={t.editor.save}
-          onClick={async () => {
-            try {
-              await save();
-              alert(t.editor.saved);
-            } catch (error) {
-              alert(`${t.editor.saveError} ${(error as Error).message}`);
-            }
-          }}
-        />
+        {save && (
+          <Action
+            icon={<SaveIcon style={{ fontSize: "1.5rem" }} />}
+            label={t.editor.save}
+            onClick={async () => {
+              try {
+                await save();
+                alert(t.editor.saved);
+              } catch (error) {
+                alert(`${t.editor.saveError} ${(error as Error).message}`);
+              }
+            }}
+          />
+        )}
       </div>
     </div>
   );

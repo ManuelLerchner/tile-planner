@@ -15,6 +15,7 @@ export default function EditorLayout({
   onPlanChange,
   markerMode,
   setMarkerMode,
+  readOnly,
   header,
   banner,
   sidePanel,
@@ -29,6 +30,8 @@ export default function EditorLayout({
   onPlanChange: (change: Partial<Plan>) => void;
   markerMode: MarkerMode;
   setMarkerMode: React.Dispatch<React.SetStateAction<MarkerMode>>;
+  /** Hides everything that changes the plan. */
+  readOnly: boolean;
   header?: React.ReactNode;
   banner?: React.ReactNode;
   sidePanel?: React.ReactNode;
@@ -38,11 +41,13 @@ export default function EditorLayout({
     <div className="flex flex-col h-[100dvh]">
       {header}
       <div className="flex flex-col-reverse md:flex-row flex-1 min-h-0">
-        <SideNav
-          currentTool={interactTool}
-          setInteractTool={setInteractTool}
-          showLogo={!header}
-        />
+        {!readOnly && (
+          <SideNav
+            currentTool={interactTool}
+            setInteractTool={setInteractTool}
+            showLogo={!header}
+          />
+        )}
         <div className="flex flex-col flex-1 min-w-0 min-h-0">
           {banner}
           <TopBar showSiteLinks={!header} {...topBar} />
@@ -52,14 +57,16 @@ export default function EditorLayout({
             </main>
             {sidePanel}
           </div>
-          <BottomBar
-            drawLength={drawLength}
-            setDrawLength={setDrawLength}
-            plan={plan}
-            onPlanChange={onPlanChange}
-            markerMode={markerMode}
-            setMarkerMode={setMarkerMode}
-          />
+          {!readOnly && (
+            <BottomBar
+              drawLength={drawLength}
+              setDrawLength={setDrawLength}
+              plan={plan}
+              onPlanChange={onPlanChange}
+              markerMode={markerMode}
+              setMarkerMode={setMarkerMode}
+            />
+          )}
         </div>
       </div>
     </div>

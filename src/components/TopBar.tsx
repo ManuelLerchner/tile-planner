@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageProvider";
 import { useAuth } from "../hooks/useAuth";
+import { useIsAdmin } from "../hooks/useIsAdmin";
 import { PATHS, STAY } from "../pages/landing/paths";
 import LanguageSwitch from "./LanguageSwitch";
 
@@ -12,6 +13,7 @@ const REPOSITORY = "https://github.com/ManuelLerchner/tile-planner";
 export default function TopBar({ page }: { page: "landing" | "dashboard" | "demo" }) {
   const { user } = useAuth();
   const { language, setLanguage, t } = useLanguage();
+  const admin = useIsAdmin();
   const other = language === "en" ? "de" : "en";
 
   return (
@@ -49,6 +51,11 @@ export default function TopBar({ page }: { page: "landing" | "dashboard" | "demo
           {user && page === "landing" && (
             <Link to="/dashboard" className="hover:text-white">
               {t.notFound.projects}
+            </Link>
+          )}
+          {admin && (
+            <Link to="/admin" className="hover:text-white">
+              {t.admin.link}
             </Link>
           )}
           {page !== "demo" && (

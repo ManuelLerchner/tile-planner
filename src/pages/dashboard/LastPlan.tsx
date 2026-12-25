@@ -38,7 +38,7 @@ function toPreview(row: DrawingRow): Preview {
   };
 }
 
-export default function LastPlan() {
+export default function LastPlan({ userId }: { userId: string }) {
   const { language, t } = useLanguage();
   /** Undefined while loading, null when there is nothing to show. */
   const [preview, setPreview] = useState<Preview | null>();
@@ -47,7 +47,9 @@ export default function LastPlan() {
     let current = true;
     supabase
       .from("drawings")
-      .select("*, projects(name, description)")
+      .select("*, projects!inner(name, description, user_id)")
+      // Admins may read the plans of others too.
+      .eq("projects.user_id", userId)
       .order("updated_at", { ascending: false })
       .limit(CANDIDATES)
       .then(({ data, error }) => {
@@ -63,7 +65,7 @@ export default function LastPlan() {
     return () => {
       current = false;
     };
-  }, []);
+  }, [userId]);
 
   if (preview === undefined) return <LastPlanPlaceholder />;
   if (preview === null) return null;
