@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import AddIcon from "@mui/icons-material/Add";
 import { supabase } from "../database/subabaseClient";
 import { useLanguage } from "../i18n/LanguageProvider";
 import { useAuth } from "../hooks/useAuth";
@@ -107,20 +106,67 @@ export default function AddProjectCard() {
         </div>
       )}
 
-      <div
-        className="w-72 bg-slate-800 rounded-xl border border-slate-700 hover:border-teal-500/60 shadow-xl cursor-pointer hover:scale-[102%] transition-all duration-150 overflow-hidden"
+      <button
+        className="group w-72 text-left bg-slate-800 rounded-xl border border-slate-700 hover:border-teal-500/60 shadow-xl hover:scale-[102%] transition-all duration-150 overflow-hidden"
         onClick={() => setIsOpen(true)}
       >
-        <div className="h-44 flex items-center justify-center bg-slate-700/50">
-          <AddIcon style={{ fontSize: 64, color: "#2dd4bf" }} />
-        </div>
+        <MissingTile />
         <div className="px-4 py-3">
           <h2 className="text-white font-semibold">{t.dashboard.newProject}</h2>
           <p className="text-slate-400 text-sm mt-0.5">
-            {t.dashboard.createText}
+            {t.dashboard.newProjectText}
           </p>
         </div>
-      </div>
+      </button>
     </>
+  );
+}
+
+/** A brick pattern that fades out around the one tile still to be laid. */
+function MissingTile() {
+  const [w, h, gap] = [64, 32, 3];
+  const tiles = [-2, -1, 0, 1, 2].flatMap((row) =>
+    [-3, -2, -1, 0, 1, 2, 3].map((col) => ({
+      key: `${row},${col}`,
+      missing: row === 0 && col === 0,
+      x: (col + (row % 2 !== 0 ? 0.5 : 0)) * (w + gap) - w / 2,
+      y: row * (h + gap) - h / 2,
+      opacity: 0.6 - 0.09 * Math.hypot(col, row * 1.4),
+    }))
+  );
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="-144 -88 288 176"
+      className="block w-full h-44 bg-slate-900/60"
+    >
+      {tiles.map(({ key, missing, x, y, opacity }) =>
+        missing ? null : (
+          <rect
+            key={key}
+            x={x}
+            y={y}
+            width={w}
+            height={h}
+            rx={2}
+            fill="#0d9488"
+            opacity={Math.max(opacity, 0.06)}
+          />
+        )
+      )}
+      <g className="stroke-teal-300 group-hover:stroke-white transition-colors">
+        <rect
+          x={-w / 2 + 1}
+          y={-h / 2 + 1}
+          width={w - 2}
+          height={h - 2}
+          rx={2}
+          fill="none"
+          strokeWidth={1.5}
+          strokeDasharray="5 4"
+        />
+        <path d="M-8 0H8M0-8V8" strokeWidth={2.5} strokeLinecap="round" />
+      </g>
+    </svg>
   );
 }

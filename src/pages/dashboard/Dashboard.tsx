@@ -1,13 +1,18 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { useAuth } from "../../hooks/useAuth";
-import { usePageMeta } from "../../hooks/usePageMeta";
+import { useCallback, useEffect, useState } from "react";
 import { useLanguage } from "../../i18n/LanguageProvider";
+import { usePageMeta } from "../../hooks/usePageMeta";
+import { useAuth } from "../../hooks/useAuth";
 import ProjectCard from "../../components/ProjectCard";
 import { Project } from "../../types/Project";
 import AddProjectCard from "../../components/AddProjectCard";
 import { supabase } from "../../database/subabaseClient";
-import { Box, CircularProgress } from "@mui/material";
-import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
+import { CircularProgress } from "@mui/material";
+import LoadOnScroll from "./LoadOnScroll";
+
+const PAGE_SIZE = 25;
+const PROJECT_COLUMNS = "id, name, description, created_at, drawings(*)";
+
+type Status = "loading" | "more" | "complete" | "failed";
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -19,57 +24,41 @@ export default function Dashboard() {
   }
 
   const [data, setData] = useState<Project[]>([]);
-  const [loaded, setLoaded] = useState(false);
-  const [earliestDate, setEarliestDate] = useState<Date>(new Date());
+  const [status, setStatus] = useState<Status>("loading");
 
-  const fetchNewData = useCallback(async () => {
-    setLoaded(false);
-    const { data, error } = await supabase
-      .from("projects")
-      .select("id, name, description, created_at")
-      .eq("user_id", user?.id)
-      .filter("created_at", "lt", earliestDate?.toISOString())
-      .order("created_at", { ascending: false })
-      .limit(25);
+  /** Appends the projects created before the given time, or the newest ones. */
+  const loadPage = useCallback(
+    async (before?: string) => {
+      setStatus("loading");
+      let query = supabase
+        .from("projects")
+        .select(PROJECT_COLUMNS)
+        .eq("user_id", user.id);
+      if (before) query = query.lt("created_at", before);
+      const { data: page, error } = await query
+        .order("created_at", { ascending: false })
+        .limit(PAGE_SIZE);
 
-    if (error) {
-      alert(error.message);
-      return;
-    }
-
-    const projectData = data as Project[];
-
-    if (data.length > 0) {
-      const thumbnailsToFetch = data.map((project) => {
-        return `${user.id}/${project.id}.jpg`;
-      });
-
-      const { data: imageUrls, error: imageError } = await supabase.storage
-        .from("thumbnails")
-        .createSignedUrls(thumbnailsToFetch, 60 * 60);
-
-      if (imageError) {
-        alert(imageError.message);
+      if (error) {
+        setStatus("failed");
         return;
       }
-
-      projectData.forEach((project, index) => {
-        project.thumbnail = imageUrls[index].signedUrl;
-      });
-    }
-
-    setData((prev) => [...prev, ...projectData]);
-
-    setLoaded(true);
-  }, [user?.id, earliestDate]);
+      const projects = page as unknown as Project[];
+      setData((prev) => (before ? [...prev, ...projects] : projects));
+      setStatus(projects.length < PAGE_SIZE ? "complete" : "more");
+    },
+    [user.id]
+  );
+  const loadMore = useCallback(
+    () => loadPage(data[data.length - 1]?.created_at),
+    [loadPage, data]
+  );
 
   const reloadAllData = useCallback(async () => {
-    setLoaded(false);
-
     const { data: newData, error } = await supabase
       .from("projects")
-      .select("id, name, description, created_at")
-      .eq("user_id", user?.id)
+      .select(PROJECT_COLUMNS)
+      .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(data.length);
 
@@ -77,66 +66,50 @@ export default function Dashboard() {
       alert(error.message);
       return;
     }
-
-    const projectData = newData as Project[];
-
-    setData(projectData);
-    setLoaded(true);
-  }, [user?.id, data.length]);
+    setData(newData as unknown as Project[]);
+  }, [user.id, data.length]);
 
   useEffect(() => {
-    fetchNewData();
-  }, [fetchNewData]);
+    loadPage();
+  }, [loadPage]);
 
   return (
     <div className="flex flex-col flex-1">
-      <h1 className="text-2xl font-bold text-white">
+      <h1 className="text-2xl font-bold text-white mb-6">
         {t.dashboard.heading(user.user_metadata.full_name)}
       </h1>
-
-      <div className="flex flex-row justify-between items-center my-8">
+      <div className="grid gap-6 grid-cols-[repeat(auto-fill,18rem)] justify-center sm:justify-start">
         <AddProjectCard />
+        {data.map((project) => (
+          <ProjectCard
+            key={project.id}
+            project={project}
+            onEdit={reloadAllData}
+          />
+        ))}
+
+        {status === "complete" && data.length === 0 && (
+          <p className="flex justify-center items-center text-lg text-white font-semibold">
+            {t.dashboard.empty}
+          </p>
+        )}
       </div>
 
-      <h2 className="text-lg font-semibold text-slate-300 uppercase tracking-wider mb-6">
-        {t.dashboard.recent}
-      </h2>
-      <div className="flex flex-row flex-wrap gap-6 my-2 justify-center">
-        {(!loaded && (
-          <div className="flex flex-row justify-center items-center w-full h-full">
-            <Box sx={{ display: "flex" }}>
-              <CircularProgress style={{ color: "white" }} />
-            </Box>
-          </div>
-        )) ||
-          data.map((project) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              onEdit={reloadAllData}
-            />
-          ))}
-
-        {loaded && data.length === 0 && (
-          <div className="flex flex-row justify-center items-center w-full h-full">
-            <h3 className="text-lg text-white font-semibold">
-              {t.dashboard.empty}
-            </h3>
-          </div>
+      <div className="flex justify-center items-center h-24">
+        {status === "loading" && (
+          <CircularProgress style={{ color: "white" }} />
         )}
-
-        {loaded && data.length > 0 && (
-          <div
-            className="flex flex-row justify-center items-center w-full h-full cursor-pointer mt-8"
-            onClick={() => {
-              setEarliestDate(new Date(data[data.length - 1].created_at));
-            }}
-          >
-            <h3 className="text-lg text-white font-semibold flex flex-col items-center hover:scale-110">
-              <CloudDownloadIcon />
-              <span className="ml-4">{t.dashboard.loadMore}</span>
-            </h3>
-          </div>
+        {status === "more" && <LoadOnScroll onReach={loadMore} />}
+        {status === "failed" && (
+          <p role="alert" className="text-slate-300">
+            {t.dashboard.loadError}{" "}
+            <button
+              className="text-teal-300 hover:underline"
+              onClick={loadMore}
+            >
+              {t.dashboard.retry}
+            </button>
+          </p>
         )}
       </div>
     </div>

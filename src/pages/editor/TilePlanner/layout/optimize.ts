@@ -1,0 +1,108 @@
+import { Point } from "../../../../types/Plan";
+import { computeCutPlan } from "./cutPlan";
+import { bounds } from "./geometry";
+import { computeLayout, LayoutOptions } from "./layout";
+
+/** Total clipped tiles across all candidates; keeps the search under ~1 s. */
+const TILE_BUDGET = 200000;
+/**
+ * How many ordinary cuts one narrow cut is worth avoiding. Narrow strips break
+ * easily and look bad, but should not cost whole tiles all over the room.
+ */
+const NARROW_PENALTY = 2;
+
+const mod = (value: number, period: number) =>
+  ((value % period) + period) % period;
+
+/** Offsets worth trying on one axis: tiles flush with a wall, plus a sweep. */
+function candidates(
+  walls: number[],
+  size: number,
+  pitch: number,
+  period: number,
+  limit: number
+): number[] {
+  const flush = walls.flatMap((wall) => [
+    mod(wall, period),
+    mod(wall - size, period),
+  ]);
+  const sweep = Array.from(
+    { length: limit },
+    (_, i) => Math.round(((i * period) / limit) * 10) / 10
+  );
+  const unique = new Set(
+    [...flush, ...flush.map((o) => mod(o + pitch / 2, period)), ...sweep].map(
+      (o) => Math.round(o * 100) / 100
+    )
+  );
+  return Array.from(unique).slice(0, limit);
+}
+
+/** Compares scores by their first differing entry; lower wins. */
+function isBetter(score: number[], than: number[]): boolean {
+  const diff = score
+    .map((value, i) => value - than[i])
+    .find((delta) => Math.abs(delta) > 1e-6);
+  return diff !== undefined && diff < 0;
+}
+
+/**
+ * Finds the offset with the fewest cuts, where narrow ones weigh more, and then
+ * the fewest tiles to buy. Never returns anything worse than the current offset.
+ */
+export function findBestOffset(
+  rooms: Point[][],
+  options: LayoutOptions,
+  narrowLimit: number
+): Point {
+  const score = (tileOffset: Point) => {
+    const layout = computeLayout(rooms, { ...options, tileOffset });
+    const plan = computeCutPlan(layout, narrowLimit);
+    const narrowest = Math.min(...layout.pieces.map((p) => p.minWidth));
+    return [
+      plan.cutPieces + NARROW_PENALTY * plan.narrowPieces,
+      plan.tilesWithReuse,
+      -narrowest,
+    ];
+  };
+
+  const corners = rooms.filter((room) => room.length > 2).flat();
+  const current = computeLayout(rooms, options);
+  if (corners.length === 0 || current.tooManyTiles) return options.tileOffset;
+
+  const box = bounds(corners);
+  const [w, h] = options.tileDims;
+  const pitchX = w + options.grout;
+  const pitchY = h + options.grout;
+  const evaluations = TILE_BUDGET / Math.max(current.pieces.length, 1);
+  const perAxis = Math.min(40, Math.max(4, Math.floor(Math.sqrt(evaluations))));
+
+  const xs = candidates(
+    corners.map((c) => c.x - box.x),
+    w,
+    pitchX,
+    options.tileMode === "Interlaced 2" ? 2 * pitchX : pitchX,
+    perAxis
+  );
+  const ys = candidates(
+    corners.map((c) => c.y - box.y),
+    h,
+    pitchY,
+    options.tileMode === "Interlaced 1" ? 2 * pitchY : pitchY,
+    perAxis
+  );
+
+  let best = options.tileOffset;
+  let bestScore = score(best);
+  for (const x of xs) {
+    for (const y of ys) {
+      const candidate = { x, y };
+      const candidateScore = score(candidate);
+      if (isBetter(candidateScore, bestScore)) {
+        best = candidate;
+        bestScore = candidateScore;
+      }
+    }
+  }
+  return best;
+}

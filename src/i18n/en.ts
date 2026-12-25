@@ -8,11 +8,13 @@ export const en = {
   dashboard: {
     pageTitle: "Projects | Tile Planner",
     heading: (name: string) => `${name}'s projects`,
-    recent: "Recent projects",
-    loadMore: "Load more",
     empty: "You have no projects yet.",
+    loadError: "Could not load your projects.",
+    retry: "Try again",
     signOut: "Sign out",
     newProject: "New project",
+    newProjectText: "Draw a room, plan the tiles",
+    noRoom: "No room drawn yet",
     createText: "Create a new project",
   },
   project: {
