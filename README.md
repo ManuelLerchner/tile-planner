@@ -14,12 +14,12 @@ A free online tile layout planner. Draw a room, choose a tile, and get the tile 
 
 - Draw the floor plan
 - Select different tiling patterns
-- Move the tiles around to find the best layout
+- Move the tiles around
 - Automatically calculate the amount of tiles needed
 - Store & Edit your plans
 - Print the plan to scale on A4, or save it as PDF
 - Cut plan with numbered pieces, narrow-cut warnings and offcut reuse
-- Search for the layout with the fewest cuts
+- Suggest a layout with few cuts
 - 3D view with ray-traced photos
 - Demo without login, in English and German
 - Read-only admin view of all users and their projects

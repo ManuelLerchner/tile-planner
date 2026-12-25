@@ -51,7 +51,7 @@ export const TEMPLATES: Template[] = [
         [-215, 180],
       ]),
       tileDims: [60, 60],
-      // Leaves narrow strips on purpose, so "Find best layout" has work to do.
+      // Leaves narrow strips on purpose, so "Suggest a layout" has work to do.
       tileOffset: { x: 4, y: 4 },
       tileMode: "Straight",
       grout: 0.3,
