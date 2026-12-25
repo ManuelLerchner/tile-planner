@@ -18,6 +18,7 @@ jest.mock("../../hooks/useAuth", () => {
   const user = { id: "u", user_metadata: { full_name: "Test" } };
   return { useAuth: () => ({ user }) };
 });
+jest.mock("./LastPlan", () => ({ __esModule: true, default: () => null }));
 jest.mock("../../components/AddProjectCard", () => ({
   __esModule: true,
   default: () => null,

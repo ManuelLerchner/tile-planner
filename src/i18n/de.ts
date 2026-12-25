@@ -82,6 +82,8 @@ export const de: Translation = {
   dashboard: {
     pageTitle: "Projekte | Tile Planner",
     heading: (name) => `Projekte von ${name}`,
+    lastPlan: "Weiter, wo du aufgehört hast",
+    openPlan: "Plan öffnen",
     empty: "Du hast noch keine Projekte.",
     loadError: "Deine Projekte konnten nicht geladen werden.",
     retry: "Nochmal versuchen",
