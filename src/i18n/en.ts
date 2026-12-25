@@ -174,6 +174,8 @@ export const en = {
     markerModes: { Free: "Free", Ortho: "Fixed length" },
     tile: "Tile:",
     joint: "Joint:",
+    tileWidth: "Tile width in cm",
+    tileHeight: "Tile height in cm",
     patterns: {
       Straight: "Straight",
       "Interlaced 1": "Brick, rows",
@@ -289,7 +291,7 @@ export const en = {
         "“Fixed length” places the next marker at the given distance, “Free” places it at the cursor.",
       ],
       ["Tile", "The size of the tiles and their pattern."],
-      ["Joint", "The width of the grout joint between two tiles."],
+      ["Joint", "The width of the grout joint between two tiles, in mm."],
     ],
     area: "Tile count",
     areaTexts: [

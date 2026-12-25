@@ -19,6 +19,13 @@ export type DrawingRow = {
   };
 };
 
+/** A nominal 30 cm tile: with the joint it makes a 30 cm grid. */
+export const DEFAULT_TILE = {
+  tile_dims_x: 29.8,
+  tile_dims_y: 29.8,
+  grout: 0.2,
+};
+
 export const planFromRow = (row: Omit<DrawingRow, "projects">): Plan => ({
   mesh: row.mesh,
   tileDims: [row.tile_dims_x, row.tile_dims_y],

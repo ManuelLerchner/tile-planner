@@ -176,6 +176,8 @@ export const de: Translation = {
     markerModes: { Free: "Frei", Ortho: "Feste Länge" },
     tile: "Fliese:",
     joint: "Fuge:",
+    tileWidth: "Breite der Fliese in cm",
+    tileHeight: "Höhe der Fliese in cm",
     patterns: {
       Straight: "Kreuzfuge",
       "Interlaced 1": "Halbverband quer",
@@ -293,7 +295,7 @@ export const de: Translation = {
         "„Feste Länge“ setzt den nächsten Punkt im angegebenen Abstand, „Frei“ setzt ihn am Mauszeiger.",
       ],
       ["Fliese", "Die Größe der Fliesen und ihr Verlegemuster."],
-      ["Fuge", "Die Breite der Fuge zwischen zwei Fliesen."],
+      ["Fuge", "Die Breite der Fuge zwischen zwei Fliesen, in mm."],
     ],
     area: "Fliesenbedarf",
     areaTexts: [

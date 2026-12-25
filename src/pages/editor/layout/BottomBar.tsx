@@ -3,6 +3,7 @@ import { useLanguage } from "../../../i18n/LanguageProvider";
 import { Plan } from "../../../types/Plan";
 import { TileMode } from "../../../types/TileMode";
 import { MarkerMode } from "../../../types/MarkerMode";
+import NumberInput from "./NumberInput";
 
 const inputCls =
   "bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-1.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-teal-500";
@@ -56,26 +57,22 @@ export default function BottomBar({
         <label className="text-sm font-semibold text-slate-300 mr-1">
           {t.editor.tile}
         </label>
-        <input
-          type="number"
+        <NumberInput
+          aria-label={t.editor.tileWidth}
+          min={0.1}
+          step={0.1}
           className={inputCls + " w-20"}
           value={tileDims[0]}
-          onChange={(e) =>
-            onPlanChange({
-              tileDims: [parseFloat(e.target.value), tileDims[1]],
-            })
-          }
+          onChange={(width) => onPlanChange({ tileDims: [width, tileDims[1]] })}
         />
         <span className="text-slate-400">×</span>
-        <input
-          type="number"
+        <NumberInput
+          aria-label={t.editor.tileHeight}
+          min={0.1}
+          step={0.1}
           className={inputCls + " w-20"}
           value={tileDims[1]}
-          onChange={(e) =>
-            onPlanChange({
-              tileDims: [tileDims[0], parseFloat(e.target.value)],
-            })
-          }
+          onChange={(height) => onPlanChange({ tileDims: [tileDims[0], height] })}
         />
         <span className="text-sm text-slate-300 mr-2">cm</span>
         <label
@@ -84,20 +81,16 @@ export default function BottomBar({
         >
           {t.editor.joint}
         </label>
-        <input
+        <NumberInput
           id="grout"
-          type="number"
           min={0}
-          step={0.1}
+          step={0.5}
+          format={String}
           className={inputCls + " w-20"}
-          value={grout}
-          onChange={(e) =>
-            onPlanChange({
-              grout: Math.max(0, parseFloat(e.target.value) || 0),
-            })
-          }
+          value={grout * 10}
+          onChange={(millimeters) => onPlanChange({ grout: millimeters / 10 })}
         />
-        <span className="text-sm text-slate-300 mr-2">cm</span>
+        <span className="text-sm text-slate-300 mr-2">mm</span>
         <select
           className={inputCls + " w-44"}
           value={tileMode}
