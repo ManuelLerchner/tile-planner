@@ -23,7 +23,7 @@ export const de: Translation = {
         text: "Gib Fliesengröße, Fugenbreite und Verlegemuster ein. Der Plan passt sich sofort an.",
       },
       {
-        title: "Besten Verlegeplan finden",
+        title: "Verlegeplan vorschlagen",
         text: "Lass den Planer einen Startpunkt mit wenigen Schnitten suchen oder verschiebe die Fliesen selbst.",
       },
       {
@@ -93,8 +93,8 @@ export const de: Translation = {
         text: "Sieh das Maß jedes Zuschnitts in cm. Drucke einen klaren A4-Plan im Maßstab, mit dem Maß auf jeder geschnittenen Fliese.",
       },
       {
-        title: "Der beste Startpunkt",
-        text: "Probiert jede Wand und Ecke aus, lässt möglichst viele Fliesen ganz und vermeidet schmale Schnitte, Fugen eingerechnet.",
+        title: "Vorschlag für den Startpunkt",
+        text: "Probiert viele Startpunkte an Wänden und Ecken aus und schlägt einen mit wenigen und möglichst breiten Zuschnitten vor, Fugen eingerechnet.",
       },
       {
         title: "Fliesen in 3D ansehen",
@@ -237,7 +237,7 @@ export const de: Translation = {
     gross: "Mit Verschnitt",
     amount: (area: string, tiles: string) => `${area} m² ≙ ${tiles} Stk.`,
     narrowLimit: "Schmal heißt unter",
-    optimize: "Besten Verlegeplan finden",
+    optimize: "Verlegeplan vorschlagen",
     optimizing: "Suche läuft…",
     cut: "Teil",
     size: "Maß (cm)",
@@ -345,8 +345,8 @@ export const de: Translation = {
         "Zeigt, wie viele Fliesen du mit Nutzung der Reststücke kaufen musst, und listet jeden Zuschnitt mit seinem Buchstaben. Rote Teile sind schmaler als deine Grenze.",
       ],
       [
-        "Besten Verlegeplan finden",
-        "Probiert jede Wand und Ecke als Startpunkt aus und lässt möglichst viele Fliesen ganz. Ein schmaler Schnitt zählt so viel wie drei normale.",
+        "Verlegeplan vorschlagen",
+        "Probiert viele Startpunkte an Wänden und Ecken aus und schlägt einen mit wenigen Zuschnitten vor. Ein schmaler Schnitt zählt so viel wie drei normale. Du kannst die Fliesen danach weiter verschieben.",
       ],
     ],
     export: "Export",

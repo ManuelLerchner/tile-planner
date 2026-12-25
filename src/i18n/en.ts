@@ -21,7 +21,7 @@ export const en = {
         text: "Enter tile size, joint width and pattern. The plan updates as you type.",
       },
       {
-        title: "Find the best layout",
+        title: "Get a layout suggestion",
         text: "Let the planner search for a starting point with few cuts, or move the tiles yourself.",
       },
       {
@@ -91,8 +91,8 @@ export const en = {
         text: "See the size of every cut in cm. Print a clean A4 plan to scale, with the size written on each cut tile.",
       },
       {
-        title: "Best starting point",
-        text: "Tries every wall and corner, keeps as many tiles whole as possible and avoids narrow cuts, grout joints included.",
+        title: "Suggested starting point",
+        text: "Tries many starting points at walls and corners and suggests one with few cuts and no needless slivers, grout joints included.",
       },
       {
         title: "3D tile visualizer",
@@ -235,7 +235,7 @@ export const en = {
     gross: "With waste",
     amount: (area: string, tiles: string) => `${area} m² = ${tiles} pcs`,
     narrowLimit: "Narrow means under",
-    optimize: "Find best layout",
+    optimize: "Suggest a layout",
     optimizing: "Searching…",
     cut: "Cut",
     size: "Size (cm)",
@@ -337,7 +337,7 @@ export const en = {
         "Cut plan",
         "Shows how many tiles to buy when offcuts are reused, and lists every cut by its letter. Red pieces are narrower than the limit you set.",
       ],
-      ["Find best layout", "Tries every wall and corner as a starting point and keeps as many tiles whole as possible. A narrow cut counts as much as three ordinary ones."],
+      ["Suggest a layout", "Tries many starting points at walls and corners and suggests one with few cuts. A narrow cut counts as much as three ordinary ones. You can still move the tiles afterwards."],
     ],
     export: "Export",
     exportTexts: [
