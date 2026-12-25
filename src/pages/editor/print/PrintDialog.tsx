@@ -3,6 +3,7 @@ import { useReactToPrint } from "react-to-print";
 import { useLanguage } from "../../../i18n/LanguageProvider";
 import { bounds } from "../TilePlanner/layout/geometry";
 import { Look } from "../Room3D/look";
+import RaytracingButton from "../Room3D/RaytracingButton";
 import PhotoSheet from "./PhotoSheet";
 import PrintSheet from "./PrintSheet";
 import { layoutSheet, Orientation, PAPER } from "./sheet";
@@ -32,6 +33,7 @@ export default function PrintDialog({
 >) {
   const { t } = useLanguage();
   const [withPhoto, setWithPhoto] = useState(false);
+  const [raytracing, setRaytracing] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
   const [orientation, setOrientation] = useState<Orientation | "auto">("auto");
   const closedRooms = useMemo(
@@ -45,6 +47,7 @@ export default function PrintDialog({
 
   const photo = useRoomPhoto(
     withPhoto && !empty,
+    raytracing,
     sheet?.orientation ?? "portrait",
     closedRooms,
     content.layout,
@@ -86,6 +89,12 @@ export default function PrintDialog({
             />
             {t.print.withPhoto}
           </label>
+          {withPhoto && !empty && (
+            <RaytracingButton
+              active={raytracing}
+              onClick={() => setRaytracing(!raytracing)}
+            />
+          )}
           <select
             aria-label={t.print.orientation}
             className="bg-slate-700 border border-slate-600 rounded-lg px-2 py-1.5 text-sm"
@@ -112,10 +121,12 @@ export default function PrintDialog({
             {t.editor.print}
           </button>
         </div>
-        {withPhoto && !empty && (
+        {withPhoto && !empty && (raytracing || photo.error) && (
           <p className="-mt-1 mb-3 text-sm text-slate-300" role="status">
             {photo.error
-              ? `${t.room.photoError} ${photo.error}`
+              ? raytracing
+                ? `${t.room.photoError} ${photo.error}`
+                : t.room.noWebGL
               : photo.percent < 100
               ? `${t.room.tracing(photo.percent)}. ${t.print.photoPending}`
               : t.room.ready}

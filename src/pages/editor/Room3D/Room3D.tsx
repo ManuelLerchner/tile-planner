@@ -9,6 +9,7 @@ import {
   MaterialName,
   MATERIALS,
 } from "./look";
+import RaytracingButton from "./RaytracingButton";
 import { DEFAULT_SUN_ANGLE, PHOTO_SAMPLES, RoomRenderer } from "./RoomRenderer";
 import { RoomScene } from "./roomScene";
 
@@ -160,14 +161,12 @@ export default function Room3D({
               : t.room.tracing(Math.round((samples / PHOTO_SAMPLES) * 100))}
           </span>
         )}
-        <button
-          className="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-sm font-medium transition-colors"
+        <RaytracingButton
+          active={tracing}
           onClick={
             tracing ? () => rendererRef.current?.stopPhoto() : startPhoto
           }
-        >
-          {tracing ? t.room.live : t.room.photo}
-        </button>
+        />
         <button className={buttonCls} onClick={download}>
           {t.room.download}
         </button>
