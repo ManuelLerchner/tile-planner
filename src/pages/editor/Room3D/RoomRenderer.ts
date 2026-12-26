@@ -9,6 +9,8 @@ const SUN_ELEVATION = THREE.MathUtils.degToRad(52);
 export const PHOTO_SAMPLES = 300;
 export const DEFAULT_SUN_ANGLE = 35;
 const OVERVIEW_FOV = 40;
+const INSIDE_FOV = 68;
+const INSIDE_FOV_NARROW = 85;
 /** Share of the picture that the room fills on paper; leaves room for walls. */
 const FRAME_FILL = 0.92;
 const OVERVIEW_DIRECTION = new THREE.Vector3(0.55, 1.15, 1).normalize();
@@ -28,6 +30,15 @@ const BACKDROP_WIDE = 1000;
  */
 export type RoomMode = "view" | "backdrop" | "tilt" | "paper";
 
+/** Where the camera stands and looks. */
+export type RoomView = {
+  eye: THREE.Vector3;
+  target: THREE.Vector3;
+  fov: number;
+  /** Width of the screen relative to its height. */
+  aspect: number;
+};
+
 /** Owns the WebGL side: a live preview, and a ray-traced photo on demand. */
 export class RoomRenderer {
   private renderer: THREE.WebGLRenderer;
@@ -46,6 +57,8 @@ export class RoomRenderer {
   private resizeObserver: ResizeObserver;
 
   private onPhotoProgress: (samples: number | undefined) => void;
+  private onViewChange: (view: RoomView | undefined) => void;
+  private startView?: RoomView;
   private mode: RoomMode;
   private size = { width: 0, height: 0 };
   private lean = { x: 0, y: 0 };
@@ -55,14 +68,22 @@ export class RoomRenderer {
     private container: HTMLElement,
     {
       mode = "view",
+      view,
+      onViewChange = () => {},
       onPhotoProgress = () => {},
     }: {
       mode?: RoomMode;
+      /** Where to start; the overview if omitted. */
+      view?: RoomView;
+      /** Called with undefined for the overview. */
+      onViewChange?: (view: RoomView | undefined) => void;
       /** Samples done so far, or undefined while the live preview is shown. */
       onPhotoProgress?: (samples: number | undefined) => void;
     } = {}
   ) {
     this.mode = mode;
+    this.startView = view;
+    this.onViewChange = onViewChange;
     this.onPhotoProgress = onPhotoProgress;
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -93,6 +114,12 @@ export class RoomRenderer {
     this.controls.addEventListener("change", () => {
       this.stopPhoto();
       this.dirty = true;
+      this.onViewChange({
+        eye: this.camera.position.clone(),
+        target: this.controls.target.clone(),
+        fov: this.camera.fov,
+        aspect: this.camera.aspect,
+      });
     });
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -112,7 +139,9 @@ export class RoomRenderer {
     this.room = room;
     this.scene.add(room.group);
     this.setSun(sunAngle);
-    if (first) this.showOverview();
+    if (!first) return;
+    if (this.startView) this.showView(this.startView);
+    else this.showOverview();
   }
 
   setSun(degrees: number) {
@@ -157,6 +186,56 @@ export class RoomRenderer {
       center.clone(),
       OVERVIEW_FOV
     );
+    this.onViewChange(undefined);
+  }
+
+  private showView({ eye, target, fov, aspect }: RoomView) {
+    const inside = this.room!.contains(eye);
+    // The view from inside fills any page, so it only widens on a narrow one.
+    const narrow = this.mode === "paper" && this.camera.aspect < 1;
+    const widest = inside && narrow ? Math.max(fov, INSIDE_FOV_NARROW) : fov;
+    this.moveCamera(eye, target, widest);
+    if (this.mode === "paper" && !inside) this.cropToRoom(aspect);
+  }
+
+  /**
+   * Leaves out the empty space around what was visible on a screen of the given
+   * aspect. The camera stays, as walls appear depending on where it stands.
+   */
+  private cropToRoom(screenAspect: number) {
+    const { camera } = this;
+    camera.updateMatrixWorld();
+    const top = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+    const right = top * screenAspect;
+    const seen = this.room!.corners.map((corner) =>
+      corner.clone().applyMatrix4(camera.matrixWorldInverse)
+    );
+    // Behind the camera there is nothing to measure; keep the whole screen.
+    const measurable = seen.every(({ z }) => z < 0);
+    const range = (axis: "x" | "y", limit: number) => {
+      const values = measurable
+        ? seen.map((p) => p[axis] / -p.z)
+        : [-limit, limit];
+      const [min, max] = [Math.min(...values), Math.max(...values)];
+      return [Math.max(min, -limit), Math.min(max, limit)];
+    };
+    const [x0, x1] = range("x", right);
+    const [y0, y1] = range("y", top);
+    if (x1 <= x0 || y1 <= y0) return;
+
+    const half =
+      Math.max((y1 - y0) / 2, (x1 - x0) / 2 / camera.aspect) / FRAME_FILL;
+    const { width, height } = this.size;
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(half));
+    camera.setViewOffset(
+      width,
+      height,
+      (((x0 + x1) / 2 / (half * camera.aspect)) * width) / 2,
+      ((-(y0 + y1) / 2 / half) * height) / 2,
+      width,
+      height
+    );
+    this.dirty = true;
   }
 
   /**
@@ -205,7 +284,7 @@ export class RoomRenderer {
 
   showInside() {
     const point = this.room?.standingPoint();
-    if (point) this.moveCamera(point.eye, point.target, 68);
+    if (point) this.moveCamera(point.eye, point.target, INSIDE_FOV);
   }
 
   async startPhoto() {

@@ -4,6 +4,7 @@ import {
   Suspense,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { ReactP5Wrapper } from "react-p5-wrapper";
@@ -13,6 +14,7 @@ import { InteractTool, Tools } from "../../types/InteractMode";
 import { MarkerMode } from "../../types/MarkerMode";
 import { Plan } from "../../types/Plan";
 import { DEFAULT_LOOK, Look } from "./Room3D/look";
+import type { RoomView } from "./Room3D/RoomRenderer";
 import { roomsFromMesh } from "./TilePlanner/data/rooms";
 import { computeCutPlan, tileNeed } from "./TilePlanner/layout/cutPlan";
 import { computeLayout } from "./TilePlanner/layout/layout";
@@ -63,6 +65,7 @@ export default function PlanEditor({
   const [showPrint, setShowPrint] = useState(false);
   const [show3D, setShow3D] = useState(false);
   const [look, setLook] = useState(initialLook);
+  const roomView = useRef<RoomView>();
   const [showCutPlan, setShowCutPlan] = useState(
     // On a phone it would take the space the plan needs.
     () => window.matchMedia("(min-width: 768px)").matches
@@ -194,6 +197,7 @@ export default function PlanEditor({
           layout={layout}
           cutPlan={cutPlan}
           look={look}
+          view={roomView.current}
           onClose={() => setShowPrint(false)}
         />
       )}
@@ -245,6 +249,7 @@ export default function PlanEditor({
               name={name}
               look={look}
               setLook={setLook}
+              viewRef={roomView}
             />
           </Suspense>
         </div>

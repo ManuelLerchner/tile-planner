@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Point } from "../../../types/Plan";
 import { Look } from "../Room3D/look";
+import type { RoomView } from "../Room3D/RoomRenderer";
 import { Fixtures } from "../TilePlanner/layout/fixtures";
 import { Layout } from "../TilePlanner/layout/layout";
 import { Orientation, photoArea } from "./sheet";
@@ -21,7 +22,8 @@ export function useRoomPhoto(
   rooms: Point[][],
   layout: Layout,
   look: Look,
-  fixtures: Fixtures
+  fixtures: Fixtures,
+  view: RoomView | undefined
 ): Photo {
   const [photo, setPhoto] = useState<Photo>({ percent: 0 });
 
@@ -51,6 +53,7 @@ export function useRoomPhoto(
 
       const renderer = new RoomRenderer(host, {
         mode: "paper",
+        view,
         onPhotoProgress: (samples = 0) => {
           if (cancelled) return;
           const percent = Math.floor((samples / PHOTO_SAMPLES) * 100);
@@ -81,7 +84,7 @@ export function useRoomPhoto(
       dispose();
       host.remove();
     };
-  }, [enabled, raytracing, orientation, rooms, layout, look, fixtures]);
+  }, [enabled, raytracing, orientation, rooms, layout, look, fixtures, view]);
 
   return photo;
 }
