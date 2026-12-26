@@ -1,4 +1,4 @@
-import { Vector } from "p5";
+import { Vector } from "./Vector";
 
 export function getAreaOfPolygon(polygon: Vector[]): number {
   let area = 0;

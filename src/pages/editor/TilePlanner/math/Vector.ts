@@ -1,4 +1,7 @@
-import { Vector } from "p5";
+import p5 from "../p5";
+
+/** p5 only exports it as a member, which cannot be imported by name. */
+export class Vector extends p5.Vector {}
 
 export function dist2d(a: Vector, b: Vector) {
   return Math.sqrt(Math.pow(a.x - b.x, 2) + Math.pow(a.y - b.y, 2));

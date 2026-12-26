@@ -1,4 +1,4 @@
-import { Vector } from "p5";
+import { Vector } from "../math/Vector";
 import { InterfaceData } from "../TilePlanner";
 import { toScreenPos } from "../Window/UnitConverter";
 

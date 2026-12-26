@@ -1,5 +1,5 @@
-import { Vector } from "p5";
-import { P5CanvasInstance } from "react-p5-wrapper";
+import { Vector } from "../math/Vector";
+import type P5 from "p5";
 import { Edge } from "../data/DBConverter";
 import { Point } from "../../../../types/Plan";
 import {
@@ -93,7 +93,7 @@ export function doorInReach(): number | undefined {
 }
 
 /** Index of the note under the mouse; the last one is drawn on top. */
-export function noteInReach(p5: P5CanvasInstance): number | undefined {
+export function noteInReach(p5: P5): number | undefined {
   const { x, y } = MouseData.mouseScreenPos;
   const hits = (InterfaceData.mesh.notes ?? []).flatMap((note, i) => {
     const pos = toScreenPos(note);

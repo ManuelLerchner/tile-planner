@@ -1,5 +1,4 @@
-import { Vector } from "p5";
-import { P5CanvasInstance } from "react-p5-wrapper";
+import type P5 from "p5";
 import {
   MouseData,
   mousePressed,
@@ -59,7 +58,7 @@ import {
   WallID,
   WallTarget,
 } from "./layout/walls";
-import { dist2d } from "./math/Vector";
+import { Vector, dist2d } from "./math/Vector";
 import {
   drawCutout,
   drawCutouts,
@@ -101,8 +100,8 @@ export const InterfaceData = {
   wallStart: undefined as number | undefined,
   /** Length in cm typed for the wall that is being drawn. */
   typedLength: "",
-  tileOffset: new Vector() as Vector,
-  tileDims: new Vector() as Vector,
+  tileOffset: new Vector(0, 0) as Vector,
+  tileDims: new Vector(0, 0) as Vector,
   tileMode: "Straight" as TileMode,
   grout: 0,
   narrowLimit: 0,
@@ -190,7 +189,18 @@ export function typeLength(key: string, snapping = true): boolean {
   return true;
 }
 
-export function TilePlanner(p5: P5CanvasInstance) {
+export type TilePlannerProps = Omit<Plan, "mesh"> & {
+  mesh: PolygonMesh;
+  tool: InteractTool["name"];
+  drawLength: number;
+  narrowLimit: number;
+  markerMode: MarkerMode;
+  readOnly: boolean;
+  onPlanChange: typeof InterfaceData.onPlanChange;
+  onQuestion: typeof InterfaceData.onQuestion;
+};
+
+export function TilePlanner(p5: P5) {
   let viewFitted = false;
   let shownMesh: PolygonMesh | undefined;
   let press: { from: Vector; moved: boolean } | undefined;
@@ -204,6 +214,7 @@ export function TilePlanner(p5: P5CanvasInstance) {
   // p5 listens on the whole window, including toolbars and overlays.
   const canvas = () => (p5 as unknown as { canvas: HTMLCanvasElement }).canvas;
   const onCanvas = (e: Event) => e.target === canvas();
+  const byTouch = (e: PointerEvent) => e.pointerType === "touch";
 
   const drag = (movement: Vector, aligning: boolean) => {
     const pan = calculatePanMovement(movement);
@@ -418,45 +429,14 @@ export function TilePlanner(p5: P5CanvasInstance) {
     }
   };
 
-  p5.updateWithProps = (props) => {
-    const dims = props.tileDims as number[];
-    if (dims[0] > 0 && dims[1] > 0) {
-      InterfaceData.tileDims = new Vector(dims[0], dims[1]);
-    }
-    if (InterfaceData.tool !== props.tool) {
-      startWallAt(undefined);
-      stretch = undefined;
-    }
-    InterfaceData.drawLength = props.drawLength as number;
-    InterfaceData.tool = props.tool as InteractTool["name"];
-    InterfaceData.readOnly = props.readOnly as boolean;
-    InterfaceData.onQuestion =
-      props.onQuestion as typeof InterfaceData.onQuestion;
-    const mesh = props.mesh as PolygonMesh;
-    // Rendering for another reason must not take back a drag in progress.
-    if (mesh !== shownMesh) {
-      shownMesh = mesh;
-      if (mesh !== InterfaceData.mesh) {
-        grabbed = undefined;
-      }
-      setMesh(mesh);
-    }
-    const { x, y } = props.tileOffset as Plan["tileOffset"];
-    InterfaceData.tileOffset = new Vector(x, y);
-    InterfaceData.grout = props.grout as number;
-    InterfaceData.narrowLimit = props.narrowLimit as number;
-    InterfaceData.onPlanChange =
-      props.onPlanChange as typeof InterfaceData.onPlanChange;
-    InterfaceData.tileMode = props.tileMode as TileMode;
-    InterfaceData.markerMode = props.markerMode as MarkerMode;
-    refreshLayout();
-  };
-
   p5.setup = () => {
     startWallAt(undefined);
     const { width, height } = getWindowSize();
     p5.createCanvas(width, height, p5.P2D);
     canvas().style.touchAction = "none";
+    canvas().addEventListener("touchstart", touchStarted);
+    canvas().addEventListener("touchmove", touchMoved);
+    canvas().addEventListener("touchend", touchEnded);
   };
 
   p5.draw = () => {
@@ -513,7 +493,8 @@ export function TilePlanner(p5: P5CanvasInstance) {
     ask(undefined);
     mouseWheel(e);
   };
-  p5.mouseReleased = (e: MouseEvent) => {
+  p5.mouseReleased = (e: PointerEvent) => {
+    if (byTouch(e)) return;
     const left = MouseData.mouseButton === "LEFT";
     mouseReleased(e);
     if (press?.moved) drop(left);
@@ -522,8 +503,8 @@ export function TilePlanner(p5: P5CanvasInstance) {
     press = undefined;
   };
 
-  p5.mousePressed = (e: MouseEvent) => {
-    if (!onCanvas(e)) return;
+  p5.mousePressed = (e: PointerEvent) => {
+    if (!onCanvas(e) || byTouch(e)) return;
     updateMousePos(p5, e);
     press = { from: MouseData.mouseScreenPos.copy(), moved: false };
     mousePressed(e);
@@ -630,8 +611,8 @@ export function TilePlanner(p5: P5CanvasInstance) {
     }
   };
 
-  p5.mouseDragged = (e: MouseEvent) => {
-    if (!press) return;
+  p5.mouseDragged = (e: PointerEvent) => {
+    if (!press || byTouch(e)) return;
 
     // p5 does not call mouseMoved while a button is down.
     updateMousePos(p5, e);
@@ -647,11 +628,10 @@ export function TilePlanner(p5: P5CanvasInstance) {
     drag(new Vector(e.movementX, e.movementY), InterfaceData.tool === "Align");
   };
 
-  // Without these, p5 passes touches to the mouse handlers, which act before it
-  // is clear whether a finger taps or drags. Returning false on the canvas keeps
-  // the browser from sending mouse events for the same touch.
-  p5.touchStarted = (e: TouchEvent) => {
-    if (!onCanvas(e)) return;
+  // The mouse handlers act before it is clear whether a finger taps or drags.
+  // preventDefault keeps the browser from sending clicks for the same touch.
+  const touchStarted = (e: TouchEvent) => {
+    e.preventDefault();
     const touches = readTouches(e, canvas());
     touch = { ...touches, moved: touches.count > 1 };
     MouseData.touch = true;
@@ -664,14 +644,14 @@ export function TilePlanner(p5: P5CanvasInstance) {
       cancelGrab();
       stretch = undefined;
     }
-    return false;
   };
 
-  p5.touchMoved = (e: TouchEvent) => {
-    if (!onCanvas(e) || !touch) return;
+  const touchMoved = (e: TouchEvent) => {
+    e.preventDefault();
+    if (!touch) return;
     const next = readTouches(e, canvas());
     const movement = new Vector(next.x - touch.x, next.y - touch.y);
-    if (!touch.moved && movement.mag() < TAP_TOLERANCE) return false;
+    if (!touch.moved && movement.mag() < TAP_TOLERANCE) return;
 
     // Two fingers always move the view, also while aligning.
     const stretching = stretch && !stretch.fixed;
@@ -682,24 +662,23 @@ export function TilePlanner(p5: P5CanvasInstance) {
     dragGrabbed();
     if (next.count > 1 && touch.spread > 0) zoom(next.spread / touch.spread);
     touch = { ...next, moved: true };
-    return false;
   };
 
-  p5.touchEnded = (e: TouchEvent) => {
-    if (!onCanvas(e) || !touch) return;
+  const touchEnded = (e: TouchEvent) => {
+    e.preventDefault();
+    if (!touch) return;
     if (e.targetTouches.length > 0) {
       touch = { ...readTouches(e, canvas()), moved: true };
-      return false;
+      return;
     }
     if (touch.moved) drop(true);
     else click();
     grabbed = undefined;
     touch = undefined;
-    return false;
   };
 
-  p5.mouseMoved = (e: MouseEvent) => {
-    updateMousePos(p5, e);
+  p5.mouseMoved = (e: PointerEvent) => {
+    if (!byTouch(e)) updateMousePos(p5, e);
   };
 
   p5.keyPressed = (e: KeyboardEvent) => {
@@ -737,5 +716,37 @@ export function TilePlanner(p5: P5CanvasInstance) {
     if (e.key === "ArrowRight") {
       arrowKeysPressed.right = false;
     }
+  };
+
+  return (props: TilePlannerProps) => {
+    const dims = props.tileDims;
+    if (dims[0] > 0 && dims[1] > 0) {
+      InterfaceData.tileDims = new Vector(dims[0], dims[1]);
+    }
+    if (InterfaceData.tool !== props.tool) {
+      startWallAt(undefined);
+      stretch = undefined;
+    }
+    InterfaceData.drawLength = props.drawLength;
+    InterfaceData.tool = props.tool;
+    InterfaceData.readOnly = props.readOnly;
+    InterfaceData.onQuestion = props.onQuestion;
+    const mesh = props.mesh;
+    // Rendering for another reason must not take back a drag in progress.
+    if (mesh !== shownMesh) {
+      shownMesh = mesh;
+      if (mesh !== InterfaceData.mesh) {
+        grabbed = undefined;
+      }
+      setMesh(mesh);
+    }
+    const { x, y } = props.tileOffset;
+    InterfaceData.tileOffset = new Vector(x, y);
+    InterfaceData.grout = props.grout;
+    InterfaceData.narrowLimit = props.narrowLimit;
+    InterfaceData.onPlanChange = props.onPlanChange;
+    InterfaceData.tileMode = props.tileMode;
+    InterfaceData.markerMode = props.markerMode;
+    refreshLayout();
   };
 }

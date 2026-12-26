@@ -1,4 +1,4 @@
-import { P5CanvasInstance } from "react-p5-wrapper";
+import type P5 from "p5";
 import { Point } from "../../../../types/Plan";
 import { labelSpot } from "../layout/labelSpot";
 import { tileOutline } from "../layout/layout";
@@ -9,11 +9,7 @@ const FULL = [45, 212, 191, 70];
 const CUT = [251, 191, 36, 95];
 const NARROW = [248, 60, 60, 150];
 
-function drawShape(
-  p5: P5CanvasInstance,
-  shape: Point[],
-  holes: Point[][] = []
-) {
+function drawShape(p5: P5, shape: Point[], holes: Point[][] = []) {
   p5.beginShape();
   const addPoints = (points: Point[]) =>
     points.map(toScreenPos).forEach(({ x, y }) => p5.vertex(x, y));
@@ -21,12 +17,12 @@ function drawShape(
   for (const hole of holes) {
     p5.beginContour();
     addPoints(hole);
-    p5.endContour();
+    p5.endContour(p5.CLOSE);
   }
   p5.endShape(p5.CLOSE);
 }
 
-export function showGrid(p5: P5CanvasInstance) {
+export function showGrid(p5: P5) {
   const { layout, cutPlan, narrowLimit } = InterfaceData;
 
   p5.push();

@@ -1,9 +1,9 @@
-import { Vector } from "p5";
+import { Vector } from "../math/Vector";
 import { InterfaceData } from "../TilePlanner";
 import { deleteEdge } from "./deleteEdge";
 
 jest.mock("../TilePlanner", () => ({ InterfaceData: {} }));
-jest.mock("p5", () => ({ Vector: class {} }));
+jest.mock("../math/Vector", () => ({ Vector: class {} }));
 
 test("keeps other walls that share a corner with the deleted one", () => {
   InterfaceData.mesh = {

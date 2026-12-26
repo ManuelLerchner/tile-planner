@@ -1,9 +1,8 @@
-import { P5CanvasInstance } from "react-p5-wrapper";
+import type P5 from "p5";
 import { toScreenPos } from "../Window/UnitConverter";
 import { WindowData } from "../Window/Window";
 import { InterfaceData } from "../TilePlanner";
-import { Vector } from "p5";
-import { dist2d } from "../math/Vector";
+import { Vector, dist2d } from "../math/Vector";
 import { MouseData } from "../Window/Mouse";
 import { Edge } from "../data/DBConverter";
 import { cutoutInReach, doorInReach } from "../helper/inReach";
@@ -17,7 +16,7 @@ export function lengthLabelPos({ start, end }: Edge): Vector {
   return toScreenPos(start.copy().add(end).div(2)).add(offset);
 }
 
-export function drawPolygons(p5: P5CanvasInstance) {
+export function drawPolygons(p5: P5) {
   const { edges, polygons } = InterfaceData.drawData;
   const { tool, layout } = InterfaceData;
   const { mouseScreenPos } = MouseData;
@@ -109,7 +108,7 @@ export function drawPolygons(p5: P5CanvasInstance) {
   }
 }
 
-export function drawLengths(p5: P5CanvasInstance) {
+export function drawLengths(p5: P5) {
   p5.push();
   p5.textAlign(p5.CENTER, p5.CENTER);
   p5.strokeWeight(1);
