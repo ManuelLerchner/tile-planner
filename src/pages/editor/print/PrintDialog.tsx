@@ -1,6 +1,7 @@
 import { ComponentProps, useEffect, useMemo, useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
 import { useLanguage } from "../../../i18n/LanguageProvider";
+import { doorSpans } from "../TilePlanner/layout/doors";
 import { bounds } from "../TilePlanner/layout/geometry";
 import { Look } from "../Room3D/look";
 import RaytracingButton from "../Room3D/RaytracingButton";
@@ -40,6 +41,8 @@ export default function PrintDialog({
     () => rooms.filter((room) => room.length > 2),
     [rooms]
   );
+  const { mesh } = content.plan;
+  const doors = useMemo(() => doorSpans(mesh), [mesh]);
   const empty = closedRooms.length === 0;
   const sheet = empty
     ? undefined
@@ -51,7 +54,8 @@ export default function PrintDialog({
     sheet?.orientation ?? "portrait",
     closedRooms,
     content.layout,
-    look
+    look,
+    doors
   );
 
   const print = useReactToPrint({

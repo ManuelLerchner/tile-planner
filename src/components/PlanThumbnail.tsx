@@ -1,4 +1,5 @@
 import { Plan, Point } from "../types/Plan";
+import { doorSpans } from "../pages/editor/TilePlanner/layout/doors";
 import { bounds } from "../pages/editor/TilePlanner/layout/geometry";
 import {
   computeLayout,
@@ -55,6 +56,18 @@ export default function PlanThumbnail({
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
       />
+      {doorSpans(plan.mesh).map(({ from, to }, i) => (
+        <line
+          key={i}
+          x1={from.x}
+          y1={-from.y}
+          x2={to.x}
+          y2={-to.y}
+          stroke="#fb923c"
+          strokeWidth={5}
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
     </svg>
   );
 }

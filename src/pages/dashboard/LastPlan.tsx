@@ -7,6 +7,10 @@ import { useLanguage } from "../../i18n/LanguageProvider";
 import { Plan, Point } from "../../types/Plan";
 import LastPlanPlaceholder, { FRAME } from "./LastPlanPlaceholder";
 import RoomPreview from "../editor/Room3D/RoomPreview";
+import {
+  DoorSpan,
+  doorSpans,
+} from "../editor/TilePlanner/layout/doors";
 import { roomsFromMesh } from "../editor/TilePlanner/data/rooms";
 import {
   computeCutPlan,
@@ -24,6 +28,7 @@ type Preview = {
   plan: Plan;
   rooms: Point[][];
   layout: Layout;
+  doors: DoorSpan[];
 };
 
 function toPreview(row: DrawingRow): Preview {
@@ -35,6 +40,7 @@ function toPreview(row: DrawingRow): Preview {
     plan,
     rooms,
     layout: computeLayout(rooms, plan),
+    doors: doorSpans(plan.mesh),
   };
 }
 
@@ -69,7 +75,7 @@ export default function LastPlan({ userId }: { userId: string }) {
 
   if (preview === undefined) return <LastPlanPlaceholder />;
   if (preview === null) return null;
-  const { id, name, plan, rooms, layout } = preview;
+  const { id, name, plan, rooms, layout, doors } = preview;
 
   const area = rooms.reduce((sum, r) => sum + Math.abs(signedArea(r)), 0);
   const { tilesWithReuse } = computeCutPlan(layout, 0);
@@ -129,7 +135,12 @@ export default function LastPlan({ userId }: { userId: string }) {
         </Link>
       </div>
       <div className="h-72 lg:h-auto lg:absolute lg:inset-0">
-        <RoomPreview mode="backdrop" rooms={rooms} layout={layout} />
+        <RoomPreview
+          mode="backdrop"
+          rooms={rooms}
+          layout={layout}
+          doors={doors}
+        />
       </div>
     </section>
   );

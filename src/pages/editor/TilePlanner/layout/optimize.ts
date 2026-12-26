@@ -1,7 +1,10 @@
 import { Point } from "../../../../types/Plan";
 import { computeCutPlan } from "./cutPlan";
+import { DoorSpan } from "./doors";
 import { bounds, rotate } from "./geometry";
-import { computeLayout, LayoutOptions, patternAngle } from "./layout";
+import { computeLayout, LayoutOptions, patternAngle, Piece } from "./layout";
+import { distanceToSegment } from "./lines";
+import { outline } from "./measure";
 
 /** Total clipped tiles across all candidates; keeps the search under ~1 s. */
 const TILE_BUDGET = 200000;
@@ -10,6 +13,10 @@ const TILE_BUDGET = 200000;
  * easily and look bad, but should not cost whole tiles all over the room.
  */
 const NARROW_PENALTY = 2;
+/** On top of that in a doorway, where everybody sees and steps on it. */
+const DOOR_PENALTY = 4;
+/** How far a piece may be from a door and still lie in it, in cm. */
+const DOOR_REACH = 1;
 
 const ZERO = { x: 0, y: 0 };
 
@@ -40,6 +47,17 @@ function candidates(
   return Array.from(unique).slice(0, limit);
 }
 
+function liesIn({ from, to }: DoorSpan, { shape }: Piece): boolean {
+  // The middle of the door would miss tiles that only cover its sides.
+  const spots = [0.1, 0.3, 0.5, 0.7, 0.9].map((t) => ({
+    x: from.x + t * (to.x - from.x),
+    y: from.y + t * (to.y - from.y),
+  }));
+  return outline(shape).some(([a, b]) =>
+    spots.some((spot) => distanceToSegment(spot, a, b) < DOOR_REACH)
+  );
+}
+
 /** Compares scores by their first differing entry; lower wins. */
 function isBetter(score: number[], than: number[]): boolean {
   const diff = score
@@ -55,14 +73,26 @@ function isBetter(score: number[], than: number[]): boolean {
 export function findBestOffset(
   rooms: Point[][],
   options: LayoutOptions,
-  narrowLimit: number
+  narrowLimit: number,
+  doors: DoorSpan[] = []
 ): Point {
   const score = (tileOffset: Point) => {
     const layout = computeLayout(rooms, { ...options, tileOffset });
     const plan = computeCutPlan(layout, narrowLimit);
     const narrowest = Math.min(...layout.pieces.map((p) => p.minWidth));
+    const inDoors =
+      doors.length === 0
+        ? 0
+        : layout.pieces.filter(
+            (piece) =>
+              !piece.full &&
+              piece.minWidth < narrowLimit &&
+              doors.some((door) => liesIn(door, piece))
+          ).length;
     return [
-      plan.cutPieces + NARROW_PENALTY * plan.narrowPieces,
+      plan.cutPieces +
+        NARROW_PENALTY * plan.narrowPieces +
+        DOOR_PENALTY * inDoors,
       plan.tilesWithReuse,
       -narrowest,
     ];

@@ -3,6 +3,7 @@ import { Plan, Point } from "../../../types/Plan";
 import { CutPlan, tileNeed, withSpare } from "../TilePlanner/layout/cutPlan";
 import { bounds, centroid, signedArea } from "../TilePlanner/layout/geometry";
 import { Layout, Piece } from "../TilePlanner/layout/layout";
+import PlanExtras from "./PlanExtras";
 import SheetPage, { INK, MUTED } from "./SheetPage";
 import { fitLabel, scaleBar, SheetLayout } from "./sheet";
 
@@ -196,6 +197,7 @@ export default function PrintSheet({
             })}
           </g>
         ))}
+        <PlanExtras mesh={plan.mesh} toPaper={toPaper} width={width} />
       </svg>
 
       <footer style={{ height: "25mm", paddingTop: "3mm", fontSize: "3.2mm" }}>

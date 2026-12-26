@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../../../i18n/LanguageProvider";
 import { Point } from "../../../types/Plan";
+import { DoorSpan } from "../TilePlanner/layout/doors";
 import { Layout } from "../TilePlanner/layout/layout";
 import {
   GroutName,
@@ -21,11 +22,13 @@ const selectCls =
 export default function Room3D({
   rooms,
   layout,
+  doors,
   name,
   look,
   setLook,
 }: {
   rooms: Point[][];
+  doors: DoorSpan[];
   layout: Layout;
   name: string;
   look: Look;
@@ -57,10 +60,10 @@ export default function Room3D({
 
   useEffect(() => {
     rendererRef.current?.setRoom(
-      new RoomScene(rooms, layout, look),
+      new RoomScene(rooms, layout, look, doors),
       sunAngleRef.current
     );
-  }, [rooms, layout, look]);
+  }, [rooms, layout, look, doors]);
 
   useEffect(() => {
     sunAngleRef.current = sunAngle;

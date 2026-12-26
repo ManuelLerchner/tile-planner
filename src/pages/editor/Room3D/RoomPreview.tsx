@@ -1,6 +1,7 @@
 import { PointerEvent, useEffect, useRef, useState } from "react";
 import { useLanguage } from "../../../i18n/LanguageProvider";
 import { Point } from "../../../types/Plan";
+import { DoorSpan } from "../TilePlanner/layout/doors";
 import { Layout } from "../TilePlanner/layout/layout";
 import { DEFAULT_LOOK } from "./look";
 import { DEFAULT_SUN_ANGLE, RoomMode, RoomRenderer } from "./RoomRenderer";
@@ -10,10 +11,12 @@ import { RoomScene } from "./roomScene";
 export default function RoomPreview({
   rooms,
   layout,
+  doors,
   mode,
   onReady,
 }: {
   rooms: Point[][];
+  doors: DoorSpan[];
   layout: Layout;
   mode: Extract<RoomMode, "backdrop" | "tilt">;
   /** Called once the room is visible; never without WebGL. */
@@ -29,7 +32,7 @@ export default function RoomPreview({
       const renderer = new RoomRenderer(containerRef.current!, { mode });
       rendererRef.current = renderer;
       renderer.setRoom(
-        new RoomScene(rooms, layout, DEFAULT_LOOK),
+        new RoomScene(rooms, layout, DEFAULT_LOOK, doors),
         DEFAULT_SUN_ANGLE
       );
       onReady?.();
@@ -37,7 +40,7 @@ export default function RoomPreview({
     } catch {
       setFailed(true);
     }
-  }, [rooms, layout, mode, onReady]);
+  }, [rooms, layout, doors, mode, onReady]);
 
   const tilt = (e: PointerEvent<HTMLDivElement>) => {
     const { left, top, width, height } =
