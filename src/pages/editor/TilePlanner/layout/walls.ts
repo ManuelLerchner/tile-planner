@@ -1,5 +1,6 @@
 import { getFreeID, IDEdge, PolygonMesh } from "../../../../types/Drawing";
 import { Point } from "../../../../types/Plan";
+import { splitDoors } from "./doors";
 import {
   along,
   cross,
@@ -49,6 +50,7 @@ export function withoutCorner(id: number, mesh: PolygonMesh): PolygonMesh {
     ...mesh,
     vertices: mesh.vertices.filter((vertex) => vertex.id !== id),
     edges: mesh.edges.filter(elsewhere),
+    doors: mesh.doors?.filter(elsewhere),
   };
 }
 
@@ -58,6 +60,7 @@ export function withoutWall([a, b]: WallID, mesh: PolygonMesh): PolygonMesh {
   return {
     ...mesh,
     edges: mesh.edges.filter(elsewhere),
+    doors: mesh.doors?.filter(elsewhere),
   };
 }
 
@@ -154,6 +157,7 @@ export function splitWall(
       { startID: a, endID: id },
       { startID: id, endID: b },
     ],
+    doors: splitDoors([a, b], id, { x, y }, mesh),
   };
 }
 

@@ -14,7 +14,7 @@ export const en = {
     steps: [
       {
         title: "Draw the room",
-        text: "Draw it wall by wall with exact lengths, or start from a template and change it.",
+        text: "Draw it wall by wall with exact lengths, add doors, or start from a template and change it.",
       },
       {
         title: "Choose tile and joint",
@@ -22,7 +22,7 @@ export const en = {
       },
       {
         title: "Get a layout suggestion",
-        text: "Let the planner search for a starting point with few cuts, or move the tiles yourself.",
+        text: "Let the planner search for a starting point with few cuts that avoids narrow strips at the door, or move the tiles yourself.",
       },
       {
         title: "Print and cut",
@@ -89,7 +89,7 @@ export const en = {
       },
       {
         title: "Cut list and printable plan",
-        text: "See the size of every cut in cm. Print a clean A4 plan to scale, with the size written on each cut tile.",
+        text: "See the size of every cut in cm. Print a clean A4 plan to scale, with your notes and the size of each cut tile.",
       },
       {
         title: "Suggested starting point",
@@ -204,7 +204,9 @@ export const en = {
       Hand: "Move",
       Wall: "Wall",
       Rectangle: "Rectangle",
+      Door: "Door",
       Measure: "Measure",
+      Note: "Note",
       Delete: "Delete",
       Align: "Align",
     },
@@ -214,8 +216,11 @@ export const en = {
     wallLength: "Wall length",
     apply: "Apply",
     splitWall: "Add a corner",
+    doorWidth: "Door width",
     width: "Width",
     height: "Height",
+    remove: "Remove",
+    notePlaceholder: "e.g. drain, start here",
     markerMode: "Wall length:",
     markerModes: { Free: "Free", Ortho: "Fixed" },
     tile: "Tile:",
@@ -323,14 +328,16 @@ export const en = {
   help: {
     tools: "Tools",
     toolTexts: {
-      Hand: "Drag a corner or wall to move it, or anywhere else to move the plan. Click a wall to type its length, double-click a wall to add a corner. Scroll to zoom.",
+      Hand: "Drag a corner, wall, door or note to move it, or anywhere else to move the plan. Click a wall or door to type its size, double-click a wall to add a corner. Scroll to zoom.",
       Wall: "Click where the first wall starts, then corner after corner. Click the first corner to close the room, or press Esc to stop. A click on a wall adds a corner to it.",
       Rectangle:
         "Drag out a rectangular room, or click to type its width and height.",
+      Door: "Click a wall to add a door. Click the door to change its width.",
       Measure:
         "Drag, or click twice, to measure between corners, walls and joints.",
+      Note: "Click anywhere to write a note. Notes are printed with the plan.",
       Delete:
-        "Click a corner or the center of a wall to delete it.",
+        "Click a corner, door, note or the center of a wall to delete it.",
       Align: "Drag the tiles to align them with your floor plan.",
     },
     shortcuts: "Snapping and shortcuts",
@@ -342,7 +349,7 @@ export const en = {
       ["Alt", "Hold it to place things freely."],
       ["Esc", "Cancels what you are dragging."],
       ["Ctrl/Cmd + Z", "Undo. With Shift: redo."],
-      ["1 to 6", "Choose a tool."],
+      ["1 to 8", "Choose a tool."],
       ["F", "Fits the plan into the window."],
     ],
     settings: "Settings",

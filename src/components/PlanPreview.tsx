@@ -1,6 +1,10 @@
 import { PointerEvent, useCallback, useEffect, useRef, useState } from "react";
 import type RoomPreview from "../pages/editor/Room3D/RoomPreview";
 import {
+  DoorSpan,
+  doorSpans,
+} from "../pages/editor/TilePlanner/layout/doors";
+import {
   computeLayout,
   Layout,
 } from "../pages/editor/TilePlanner/layout/layout";
@@ -14,6 +18,7 @@ type Room = {
   View: typeof RoomPreview;
   rooms: Point[][];
   layout: Layout;
+  doors: DoorSpan[];
 };
 
 /** The 2D plan; under a mouse it turns into a 3D room that leans with it. */
@@ -60,7 +65,7 @@ export default function PlanPreview({
         );
         const layout = computeLayout(rooms, plan);
         if (hover.current === current && layout.pieces.length > 0)
-          setRoom({ View, rooms, layout });
+          setRoom({ View, rooms, layout, doors: doorSpans(plan.mesh) });
       } catch {
         // Offline, for example: the 2D plan simply stays.
       }
@@ -94,6 +99,7 @@ export default function PlanPreview({
             mode="tilt"
             rooms={room.rooms}
             layout={room.layout}
+            doors={room.doors}
             onReady={show}
           />
         </div>

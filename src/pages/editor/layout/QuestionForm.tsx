@@ -1,6 +1,8 @@
 import { FormEvent, useState } from "react";
 import { useLanguage } from "../../../i18n/LanguageProvider";
 import { PolygonMesh } from "../../../types/Drawing";
+import { removeDoor, setDoorWidth } from "../TilePlanner/layout/doors";
+import { setNote } from "../TilePlanner/layout/notes";
 import {
   addRectangle,
   setWallLength,
@@ -12,18 +14,20 @@ const WIDTH = 264;
 /** Room for the tallest form, so that it never leaves the canvas. */
 const HEIGHT = 140;
 const MIN_LENGTH = 1;
+const MAX_NOTE = 80;
 
 type Form = {
   /** Lengths in cm by label. */
   lengths: [string, number][];
+  text?: string;
   /** Lengths come in the same order. */
-  submit: (lengths: number[]) => PolygonMesh;
+  submit: (lengths: number[], text: string) => PolygonMesh;
   other?: { label: string; apply: () => PolygonMesh };
 };
 
 const buttonCls = "flex-1 rounded-lg px-2 py-1 ";
 
-/** Asks for sizes, next to where the plan was clicked. */
+/** Asks for sizes or text, next to where the plan was clicked. */
 export default function QuestionForm({
   question,
   mesh,
@@ -49,6 +53,15 @@ export default function QuestionForm({
             apply: () => splitWall(question.wall, question.at, mesh),
           },
         };
+      case "door":
+        return {
+          lengths: [[t.editor.doorWidth, question.width]],
+          submit: ([width]) => setDoorWidth(question.index, width, mesh),
+          other: {
+            label: t.editor.remove,
+            apply: () => removeDoor(question.index, mesh),
+          },
+        };
       case "rectangle": {
         const { corner } = question;
         return {
@@ -65,6 +78,21 @@ export default function QuestionForm({
             ),
         };
       }
+      case "note": {
+        const { index, at } = question;
+        return {
+          lengths: [],
+          text: question.text,
+          submit: (_, text) => setNote(index, { ...at, text }, mesh),
+          other:
+            index === undefined
+              ? undefined
+              : {
+                  label: t.editor.remove,
+                  apply: () => setNote(index, { ...at, text: "" }, mesh),
+                },
+        };
+      }
     }
   };
 
@@ -72,12 +100,15 @@ export default function QuestionForm({
   const [drafts, setDrafts] = useState(() =>
     form.lengths.map(([, length]) => String(Math.round(length * 10) / 10))
   );
+  const [text, setText] = useState(form.text ?? "");
   const lengths = drafts.map(parseFloat);
-  const valid = lengths.every((length) => length >= MIN_LENGTH);
+  const valid =
+    lengths.every((length) => length >= MIN_LENGTH) &&
+    (form.text === undefined || text.trim() !== "");
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (valid) onAnswer(form.submit(lengths));
+    if (valid) onAnswer(form.submit(lengths, text));
   };
 
   return (
@@ -108,6 +139,17 @@ export default function QuestionForm({
           cm
         </label>
       ))}
+      {form.text !== undefined && (
+        <input
+          aria-label={t.editor.tools.Note}
+          placeholder={t.editor.notePlaceholder}
+          autoFocus
+          maxLength={MAX_NOTE}
+          className="bg-slate-700 border border-slate-600 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-teal-500"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
+      )}
       <div className="flex gap-2">
         <button
           type="submit"

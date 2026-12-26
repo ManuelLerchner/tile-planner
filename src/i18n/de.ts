@@ -17,7 +17,7 @@ export const de: Translation = {
     steps: [
       {
         title: "Raum zeichnen",
-        text: "Zeichne ihn Wand für Wand mit genauen Längen, oder starte mit einer Vorlage und passe sie an.",
+        text: "Zeichne ihn Wand für Wand mit genauen Längen, setze Türen ein oder starte mit einer Vorlage und passe sie an.",
       },
       {
         title: "Fliese und Fuge wählen",
@@ -25,7 +25,7 @@ export const de: Translation = {
       },
       {
         title: "Verlegeplan vorschlagen",
-        text: "Lass den Planer einen Startpunkt mit wenigen Schnitten suchen, oder verschiebe die Fliesen selbst.",
+        text: "Lass den Planer einen Startpunkt mit wenigen Schnitten suchen, der schmale Streifen an der Tür vermeidet, oder verschiebe die Fliesen selbst.",
       },
       {
         title: "Drucken und zuschneiden",
@@ -92,7 +92,7 @@ export const de: Translation = {
       },
       {
         title: "Schnittliste und Plan zum Ausdrucken",
-        text: "Sieh das Maß jedes Zuschnitts in cm. Drucke einen klaren A4-Plan im Maßstab, mit dem Maß jeder geschnittenen Fliese.",
+        text: "Sieh das Maß jedes Zuschnitts in cm. Drucke einen klaren A4-Plan im Maßstab, mit deinen Notizen und dem Maß jeder geschnittenen Fliese.",
       },
       {
         title: "Vorschlag für den Startpunkt",
@@ -208,7 +208,9 @@ export const de: Translation = {
       Hand: "Bewegen",
       Wall: "Wand",
       Rectangle: "Rechteck",
+      Door: "Tür",
       Measure: "Messen",
+      Note: "Notiz",
       Delete: "Löschen",
       Align: "Ausrichten",
     },
@@ -218,8 +220,11 @@ export const de: Translation = {
     wallLength: "Wandlänge",
     apply: "Übernehmen",
     splitWall: "Ecke einfügen",
+    doorWidth: "Türbreite",
     width: "Breite",
     height: "Höhe",
+    remove: "Entfernen",
+    notePlaceholder: "z. B. Abfluss, hier beginnen",
     markerMode: "Wandlänge:",
     markerModes: { Free: "Frei", Ortho: "Fest" },
     tile: "Fliese:",
@@ -330,14 +335,16 @@ export const de: Translation = {
   help: {
     tools: "Werkzeuge",
     toolTexts: {
-      Hand: "Ziehe eine Ecke oder Wand, um sie zu verschieben, oder eine freie Stelle, um den Plan zu bewegen. Klicke auf eine Wand, um ihre Länge einzugeben. Ein Doppelklick auf eine Wand fügt eine Ecke ein. Scrollen zoomt.",
+      Hand: "Ziehe eine Ecke, Wand, Tür oder Notiz, um sie zu verschieben, oder eine freie Stelle, um den Plan zu bewegen. Klicke auf eine Wand oder Tür, um ihre Größe einzugeben. Ein Doppelklick auf eine Wand fügt eine Ecke ein. Scrollen zoomt.",
       Wall: "Klicke dorthin, wo die erste Wand beginnt, dann Ecke für Ecke. Ein Klick auf die erste Ecke schließt den Raum, Esc hört auf. Ein Klick auf eine Wand fügt dort eine Ecke ein.",
       Rectangle:
         "Ziehe einen rechteckigen Raum auf oder klicke, um Breite und Höhe einzugeben.",
+      Door: "Klicke auf eine Wand, um eine Tür einzufügen. Klicke auf die Tür, um ihre Breite zu ändern.",
       Measure:
         "Ziehe oder klicke zweimal, um zwischen Ecken, Wänden und Fugen zu messen.",
+      Note: "Klicke auf eine Stelle, um eine Notiz zu schreiben. Notizen werden mitgedruckt.",
       Delete:
-        "Klicke auf eine Ecke oder die Mitte einer Wand, um sie zu löschen.",
+        "Klicke auf eine Ecke, Tür, Notiz oder die Mitte einer Wand, um sie zu löschen.",
       Align: "Ziehe die Fliesen, um sie am Grundriss auszurichten.",
     },
     shortcuts: "Einrasten und Tasten",
@@ -349,7 +356,7 @@ export const de: Translation = {
       ["Alt", "Gedrückt halten, um frei zu platzieren."],
       ["Esc", "Bricht das Ziehen ab."],
       ["Strg/Cmd + Z", "Rückgängig. Mit Umschalt: wiederholen."],
-      ["1 bis 6", "Wählt ein Werkzeug."],
+      ["1 bis 8", "Wählt ein Werkzeug."],
       ["F", "Passt den Plan ins Fenster ein."],
     ],
     settings: "Einstellungen",

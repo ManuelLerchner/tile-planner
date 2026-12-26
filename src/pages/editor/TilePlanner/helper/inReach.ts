@@ -1,4 +1,5 @@
 import { Vector } from "p5";
+import { P5CanvasInstance } from "react-p5-wrapper";
 import { Edge } from "../data/DBConverter";
 import { Point } from "../../../../types/Plan";
 import {
@@ -8,9 +9,11 @@ import {
   lineThrough,
   position,
 } from "../layout/lines";
+import { doorSpan } from "../layout/doors";
 import { InterfaceData } from "../TilePlanner";
 import { MouseData } from "../Window/Mouse";
 import { toScreenPos } from "../Window/UnitConverter";
+import { noteBox } from "../sketch/Extras";
 import { lengthLabelPos } from "../sketch/PolygonDrawer";
 import { nearestPoint } from "./nearestPoint";
 
@@ -56,4 +59,29 @@ export function placeOn({ start, end }: Edge): Point {
   }
   const t = Math.round(position(MouseData.mouseGamePos, line));
   return along(line, Math.min(Math.max(t, 1), length - 1));
+}
+
+/** Index of the door under the mouse. */
+export function doorInReach(): number | undefined {
+  const { mesh } = InterfaceData;
+  const index = (mesh.doors ?? []).findIndex((door) => {
+    const span = doorSpan(door, mesh);
+    if (!span) return false;
+    const [from, to] = [toScreenPos(span.from), toScreenPos(span.to)];
+    return distanceToSegment(MouseData.mouseScreenPos, from, to) <= WALL_REACH;
+  });
+  return index < 0 ? undefined : index;
+}
+
+/** Index of the note under the mouse; the last one is drawn on top. */
+export function noteInReach(p5: P5CanvasInstance): number | undefined {
+  const { x, y } = MouseData.mouseScreenPos;
+  const hits = (InterfaceData.mesh.notes ?? []).flatMap((note, i) => {
+    const pos = toScreenPos(note);
+    const { w, h } = noteBox(p5, note);
+    return Math.abs(x - pos.x) <= w / 2 && Math.abs(y - pos.y) <= h / 2
+      ? [i]
+      : [];
+  });
+  return hits[hits.length - 1];
 }

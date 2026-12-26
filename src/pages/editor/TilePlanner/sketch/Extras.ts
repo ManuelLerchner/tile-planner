@@ -1,7 +1,13 @@
 import { P5CanvasInstance } from "react-p5-wrapper";
+import { Note } from "../../../../types/Drawing";
 import { Point } from "../../../../types/Plan";
+import { DoorSpan, doorSpans } from "../layout/doors";
 import { distance } from "../layout/lines";
+import { InterfaceData } from "../TilePlanner";
 import { toScreenPos } from "../Window/UnitConverter";
+
+const DOOR = [251, 146, 60];
+const NOTE_SIZE = 14;
 
 function label(p5: P5CanvasInstance, text: string, x: number, y: number) {
   p5.stroke(0);
@@ -13,6 +19,57 @@ function label(p5: P5CanvasInstance, text: string, x: number, y: number) {
 }
 
 const inCm = (p5: P5CanvasInstance, length: number) => `${p5.round(length, 1)}`;
+
+export function drawDoor(
+  p5: P5CanvasInstance,
+  { from, to }: DoorSpan,
+  color = DOOR
+) {
+  const [a, b] = [toScreenPos(from), toScreenPos(to)];
+  p5.push();
+  p5.strokeCap(p5.SQUARE);
+  p5.stroke(51);
+  p5.strokeWeight(9);
+  p5.line(a.x, a.y, b.x, b.y);
+  p5.stroke(color);
+  p5.strokeWeight(5);
+  p5.line(a.x, a.y, b.x, b.y);
+  p5.pop();
+}
+
+/** The box around the text of a note, centered at its position. */
+export function noteBox(p5: P5CanvasInstance, { text }: Note) {
+  p5.push();
+  p5.textSize(NOTE_SIZE);
+  const w = p5.textWidth(text) + 16;
+  p5.pop();
+  return { w, h: NOTE_SIZE + 12 };
+}
+
+export function drawNote(p5: P5CanvasInstance, note: Note, marked = false) {
+  const { x, y } = toScreenPos(note);
+  const { w, h } = noteBox(p5, note);
+  p5.push();
+  p5.rectMode(p5.CENTER);
+  p5.stroke(marked ? 255 : 120);
+  p5.strokeWeight(marked ? 2 : 1);
+  p5.fill(254, 240, 138);
+  p5.rect(x, y, w, h, 5);
+  p5.noStroke();
+  p5.fill(30);
+  p5.textSize(NOTE_SIZE);
+  p5.textAlign(p5.CENTER, p5.CENTER);
+  p5.text(note.text, x, y);
+  p5.pop();
+}
+
+export function drawDoors(p5: P5CanvasInstance) {
+  doorSpans(InterfaceData.mesh).forEach((span) => drawDoor(p5, span));
+}
+
+export function drawNotes(p5: P5CanvasInstance) {
+  InterfaceData.mesh.notes?.forEach((note) => drawNote(p5, note));
+}
 
 /** A dimension line with its length in cm. */
 export function drawMeasure(p5: P5CanvasInstance, from: Point, to: Point) {

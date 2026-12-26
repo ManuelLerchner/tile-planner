@@ -19,6 +19,7 @@ import { roomsFromMesh } from "./TilePlanner/data/rooms";
 import { computeCutPlan, tileNeed } from "./TilePlanner/layout/cutPlan";
 import { computeLayout } from "./TilePlanner/layout/layout";
 import { findBestOffset } from "./TilePlanner/layout/optimize";
+import { doorSpans } from "./TilePlanner/layout/doors";
 import { Question, TilePlanner } from "./TilePlanner/TilePlanner";
 import { fitView } from "./TilePlanner/Window/Window";
 import CutPlanPanel from "./layout/CutPlanPanel";
@@ -75,6 +76,7 @@ export default function PlanEditor({
   const [markerMode, setMarkerMode] = useState<MarkerMode>("Free");
 
   const rooms = useMemo(() => roomsFromMesh(plan.mesh), [plan.mesh]);
+  const doors = useMemo(() => doorSpans(plan.mesh), [plan.mesh]);
   const layout = useMemo(() => computeLayout(rooms, plan), [rooms, plan]);
   const cutPlan = useMemo(
     () => computeCutPlan(layout, narrowLimit),
@@ -172,7 +174,8 @@ export default function PlanEditor({
                       tileOffset: findBestOffset(
                         rooms,
                         plan,
-                        narrowLimit
+                        narrowLimit,
+                        doors
                       ),
                     })
             }
@@ -237,6 +240,7 @@ export default function PlanEditor({
             <Room3D
               rooms={rooms}
               layout={layout}
+              doors={doors}
               name={name}
               look={look}
               setLook={setLook}

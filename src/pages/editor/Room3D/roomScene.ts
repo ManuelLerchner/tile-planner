@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Point } from "../../../types/Plan";
+import { DoorSpan, openings } from "../TilePlanner/layout/doors";
 import {
   clipToRect,
   pointInPolygon,
@@ -14,6 +15,7 @@ import { random, tileTexture } from "./textures";
 const M = 0.01;
 const WALL_HEIGHT = 2.4;
 const WALL_THICKNESS = 0.1;
+const DOOR_HEIGHT = 2;
 const TILE_THICKNESS = 0.008;
 const GROUT_DEPTH = 0.0015;
 /** Rounded tile edges, in cm; keeps tiles apart when laid without a joint. */
@@ -67,10 +69,87 @@ function floorGeometry(layout: Layout, tone: number) {
   return merged;
 }
 
+/** A box between two corners, in metres; x along the wall, z out of the room. */
+type Box = { x: [number, number]; y: [number, number]; z: [number, number] };
+
+/** One mesh for all boxes, or none if they are too thin to see. */
+function boxes(parts: Box[], material: THREE.Material): THREE.Mesh[] {
+  const geometries = parts
+    .filter(({ x }) => x[1] - x[0] > 1e-4)
+    .map(({ x, y, z }) =>
+      new THREE.BoxGeometry(x[1] - x[0], y[1] - y[0], z[1] - z[0]).translate(
+        (x[0] + x[1]) / 2,
+        (y[0] + y[1]) / 2,
+        (z[0] + z[1]) / 2
+      )
+    );
+  if (geometries.length === 0) return [];
+  const merged = mergeGeometries(geometries);
+  geometries.forEach((geometry) => geometry.dispose());
+  return [new THREE.Mesh(merged, material)];
+}
+
+type Materials = Record<
+  "paint" | "skirting" | "door" | "metal",
+  THREE.Material
+>;
+
+/** A closed door with its frame, for an opening in a wall of this length. */
+function buildDoor(
+  [from, to]: [number, number],
+  wallLength: number,
+  { skirting, door, metal }: Materials
+): THREE.Mesh[] {
+  const FRAME = 0.07;
+  const front = 0.02;
+  const left = Math.max(from - FRAME, 0);
+  const right = Math.min(to + FRAME, wallLength);
+  // Deeper than the skirting boards, which end at the opening behind it.
+  const z: Box["z"] = [-0.016, 0];
+  const frame: Box[] = [
+    { x: [left, from], y: [0, DOOR_HEIGHT], z },
+    { x: [to, right], y: [0, DOOR_HEIGHT], z },
+    { x: [left, right], y: [DOOR_HEIGHT, DOOR_HEIGHT + FRAME], z },
+    { x: [from, to], y: [-0.01, 0], z: [0, WALL_THICKNESS] },
+  ];
+
+  const margin = 0.13;
+  const wide = to - from > 4 * margin;
+  const panels: Box[] = wide
+    ? [
+        [0.16, 0.85],
+        [1.12, DOOR_HEIGHT - 0.14],
+      ].map(([bottom, top]) => ({
+        x: [from + margin, to - margin],
+        y: [bottom, top],
+        z: [front - 0.01, front],
+      }))
+    : [];
+  const leaf: Box = {
+    x: [from + 0.004, to - 0.004],
+    y: [0.005, DOOR_HEIGHT - 0.004],
+    z: [front, front + 0.04],
+  };
+
+  const grip = to - 0.065;
+  const handle: Box[] = wide
+    ? [
+        { x: [grip - 0.012, grip + 0.012], y: [0.9, 1.12], z: [0.012, front] },
+        { x: [grip - 0.01, grip + 0.01], y: [1.04, 1.06], z: [-0.035, front] },
+        { x: [grip - 0.12, grip + 0.01], y: [1.04, 1.06], z: [-0.05, -0.034] },
+      ]
+    : [];
+  return [
+    ...boxes(frame, skirting),
+    ...boxes([leaf, ...panels], door),
+    ...boxes(handle, metal),
+  ];
+}
+
 function buildWalls(
   room: Point[],
-  paint: THREE.Material,
-  skirting: THREE.Material
+  doors: DoorSpan[],
+  materials: Materials
 ): Wall[] {
   const corners = signedArea(room) > 0 ? room : [...room].reverse();
   const count = corners.length;
@@ -92,23 +171,34 @@ function buildWalls(
     const before = extension(heading(i - 1), angle);
     const after = extension(angle, heading(i + 1));
 
-    const geometry = new THREE.BoxGeometry(
-      length + before + after,
-      WALL_HEIGHT,
-      WALL_THICKNESS
+    const gaps = openings(a, b, doors).map(([from, to]): [number, number] => [
+      from * M,
+      to * M,
+    ]);
+    /** The stretches between the doors, for a wall with these ends. */
+    const solid = (start: number, end: number, rest: Omit<Box, "x">): Box[] =>
+      [...gaps, [end, end]].map(([from], j) => ({
+        x: [j === 0 ? start : gaps[j - 1][1], from],
+        ...rest,
+      }));
+    const z: Box["z"] = [0, WALL_THICKNESS];
+    const [mesh] = boxes(
+      [
+        ...solid(-before, length + after, { y: [0, WALL_HEIGHT], z }),
+        ...gaps.map((x): Box => ({ x, y: [DOOR_HEIGHT, WALL_HEIGHT], z })),
+      ],
+      materials.paint
     );
-    geometry.translate(
-      (length + after - before) / 2,
-      WALL_HEIGHT / 2,
-      WALL_THICKNESS / 2
-    );
-    const mesh = new THREE.Mesh(geometry, paint);
     mesh.position.set(a.x * M, 0, -a.y * M);
     mesh.rotation.y = angle;
 
-    const board = new THREE.BoxGeometry(length, 0.06, 0.012);
-    board.translate(length / 2, 0.03, -0.006);
-    mesh.add(new THREE.Mesh(board, skirting));
+    mesh.add(
+      ...boxes(
+        solid(0, length, { y: [0, 0.06], z: [-0.012, 0] }),
+        materials.skirting
+      ),
+      ...gaps.flatMap((gap) => buildDoor(gap, length, materials))
+    );
     mesh.traverse((object) => {
       object.castShadow = object.receiveShadow = true;
     });
@@ -132,7 +222,12 @@ export class RoomScene {
   private tiles: THREE.MeshPhysicalMaterial;
   private grout: THREE.MeshStandardMaterial;
 
-  constructor(rooms: Point[][], layout: Layout, look: Look) {
+  constructor(
+    rooms: Point[][],
+    layout: Layout,
+    look: Look,
+    doors: DoorSpan[] = []
+  ) {
     this.rooms = rooms.filter((room) => room.length > 2);
     this.corners = this.rooms
       .flat()
@@ -157,6 +252,16 @@ export class RoomScene {
       color: "#fbfaf7",
       roughness: 0.4,
     });
+    const door = new THREE.MeshStandardMaterial({
+      color: "#a9713f",
+      roughness: 0.5,
+    });
+    const metal = new THREE.MeshStandardMaterial({
+      color: "#c9ccd1",
+      roughness: 0.3,
+      metalness: 1,
+    });
+    const materials = { paint, skirting, door, metal };
 
     if (layout.pieces.length > 0) {
       const floor = new THREE.Mesh(floorGeometry(layout, tone), this.tiles);
@@ -170,7 +275,7 @@ export class RoomScene {
       const screed = new THREE.Mesh(geometry, this.grout);
       screed.receiveShadow = true;
       this.group.add(screed);
-      this.walls.push(...buildWalls(room, paint, skirting));
+      this.walls.push(...buildWalls(room, doors, materials));
     }
     this.walls.forEach((wall) => this.group.add(wall.mesh));
 
@@ -216,7 +321,7 @@ export class RoomScene {
     const spot = spots[0] ?? middle;
     return {
       eye: new THREE.Vector3(spot.x * M, 1.6, -spot.y * M),
-      target: new THREE.Vector3(middle.x * M, 0.45, -middle.y * M),
+      target: new THREE.Vector3(middle.x * M, 0.7, -middle.y * M),
     };
   }
 

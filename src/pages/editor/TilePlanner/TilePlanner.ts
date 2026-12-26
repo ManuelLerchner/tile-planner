@@ -25,14 +25,22 @@ import { deleteEdge } from "./data/deleteEdge";
 import { deletePoint } from "./data/deletePoint";
 import { setMesh } from "./data/setMesh";
 import { dragHandle, Handle, handleInReach } from "./helper/handles";
-import { placeOn, wallInReach } from "./helper/inReach";
+import {
+  cornerInReach,
+  doorInReach,
+  noteInReach,
+  placeOn,
+  wallInReach,
+} from "./helper/inReach";
 import { nearestEdge } from "./helper/nearestEdge";
 import { nearestPoint } from "./helper/nearestPoint";
 import { wallTarget } from "./helper/wallTarget";
 import { computeCutPlan, CutPlan } from "./layout/cutPlan";
+import { addDoor, doorAt, doorSpan, removeDoor } from "./layout/doors";
 import { computeLayout, Layout } from "./layout/layout";
 import { distance, minus } from "./layout/lines";
 import { outline, snapMeasure } from "./layout/measure";
+import { setNote } from "./layout/notes";
 import { snapPoint } from "./layout/snap";
 import {
   addRectangle,
@@ -42,7 +50,14 @@ import {
   WallID,
 } from "./layout/walls";
 import { dist2d } from "./math/Vector";
-import { drawMeasure, drawRectangle } from "./sketch/Extras";
+import {
+  drawDoor,
+  drawDoors,
+  drawMeasure,
+  drawNote,
+  drawNotes,
+  drawRectangle,
+} from "./sketch/Extras";
 import { drawMarkerHelpLines } from "./sketch/MarkerHelpLines";
 import { drawLengths, drawPolygons } from "./sketch/PolygonDrawer";
 import { drawGuides, drawRightAngles } from "./sketch/SnapGuides";
@@ -59,7 +74,10 @@ export type Question = {
       /** The clicked place on the wall. */
       at: Point;
     }
+  | { kind: "door"; index: number; width: number }
   | { kind: "rectangle"; corner: Point }
+  /** Without an index the note does not exist yet. */
+  | { kind: "note"; index?: number; at: Point; text: string }
 );
 
 export const InterfaceData = {
@@ -165,7 +183,7 @@ export function TilePlanner(p5: P5CanvasInstance) {
   };
 
   const inReach = () =>
-    canEdit() && !MouseData.outside ? handleInReach() : undefined;
+    canEdit() && !MouseData.outside ? handleInReach(p5) : undefined;
 
   const grab = () => {
     // A touch that the system interrupted never ends.
@@ -244,6 +262,17 @@ export function TilePlanner(p5: P5CanvasInstance) {
 
   const drawHandle = (handle: Handle) => {
     const { mesh } = InterfaceData;
+    if (handle.kind === "note") {
+      const note = mesh.notes?.[handle.index];
+      if (note) drawNote(p5, note, true);
+      return;
+    }
+    if (handle.kind === "door") {
+      const door = mesh.doors?.[handle.index];
+      const span = door && doorSpan(door, mesh);
+      if (span) drawDoor(p5, span, [45, 212, 191]);
+      return;
+    }
     const ids = handle.kind === "corner" ? [handle.id] : handle.wall;
     const corners = ids.flatMap((id) => cornerOf(id, mesh) ?? []);
     if (corners.length === 0) return;
@@ -269,7 +298,7 @@ export function TilePlanner(p5: P5CanvasInstance) {
 
   /** Shows what a click or drag with the current tool would do. */
   const drawToolPreview = () => {
-    const { tool } = InterfaceData;
+    const { tool, mesh } = InterfaceData;
     const handle = grabbed?.handle ?? inReach();
     const cursors: Partial<Record<InteractTool["name"], string>> = {
       Hand: grabbed ? "grabbing" : handle ? "grab" : "move",
@@ -298,6 +327,23 @@ export function TilePlanner(p5: P5CanvasInstance) {
       p5.strokeWeight(1);
       p5.circle(x, y, 8);
       p5.pop();
+    }
+    if (tool === "Door" || tool === "Delete") {
+      const index = doorInReach();
+      if (index !== undefined) {
+        const span = doorSpan(mesh.doors![index], mesh);
+        const color = tool === "Delete" ? [255, 0, 0] : [45, 212, 191];
+        if (span) drawDoor(p5, span, color);
+      } else if (tool === "Door") {
+        const wall = wallInReach();
+        const door = wall && doorAt(wall.id, placeOn(wall), mesh);
+        const span = door && doorSpan(door, mesh);
+        if (span) drawDoor(p5, span, [125, 255, 125]);
+      }
+    }
+    if (tool === "Note" || tool === "Delete") {
+      const index = noteInReach(p5);
+      if (index !== undefined) drawNote(p5, mesh.notes![index], true);
     }
   };
 
@@ -359,7 +405,9 @@ export function TilePlanner(p5: P5CanvasInstance) {
     showGrid(p5);
     drawPolygons(p5);
 
+    drawDoors(p5);
     drawLengths(p5);
+    drawNotes(p5);
 
     const { wallStart, mesh } = InterfaceData;
     const start =
@@ -421,15 +469,24 @@ export function TilePlanner(p5: P5CanvasInstance) {
   };
 
   const click = () => {
-    const { mouseScreenPos } = MouseData;
+    const { mouseScreenPos, mouseGamePos } = MouseData;
     const { tool, mesh, drawData } = InterfaceData;
     const screen = {
       x: mouseScreenPos.x + WindowData.width / 2,
       y: mouseScreenPos.y + WindowData.height / 2,
     };
+    const askDoor = (index: number) =>
+      ask({ kind: "door", index, width: mesh.doors![index].width, screen });
+    const askNote = (index: number) => {
+      const { x, y, text } = mesh.notes![index];
+      ask({ kind: "note", index, at: { x, y }, text, screen });
+    };
+
     switch (tool) {
       case "Hand": {
         const handle = inReach();
+        if (handle?.kind === "note") askNote(handle.index);
+        if (handle?.kind === "door") askDoor(handle.index);
         if (handle?.kind !== "wall") return;
         const wall = drawData.edges.find(({ id }) => id === handle.wall);
         if (!wall) return;
@@ -458,7 +515,32 @@ export function TilePlanner(p5: P5CanvasInstance) {
           endStretch();
         }
         return;
+      case "Door": {
+        const index = doorInReach();
+        if (index !== undefined) return askDoor(index);
+        const wall = wallInReach();
+        const door = wall && doorAt(wall.id, placeOn(wall), mesh);
+        if (door) change(addDoor(door, mesh));
+        return;
+      }
+      case "Note": {
+        const index = noteInReach(p5);
+        if (index !== undefined) return askNote(index);
+        const { x, y } = mouseGamePos;
+        ask({ kind: "note", at: { x, y }, text: "", screen });
+        return;
+      }
       case "Delete": {
+        const note = noteInReach(p5);
+        if (note !== undefined) {
+          change(setNote(note, { x: 0, y: 0, text: "" }, mesh));
+          return;
+        }
+        const door = cornerInReach() ? undefined : doorInReach();
+        if (door !== undefined) {
+          change(removeDoor(door, mesh));
+          return;
+        }
         const [point, pointDist] = nearestPoint(mouseScreenPos);
         const [edge, edgeDist] = nearestEdge(mouseScreenPos);
         if (point && pointDist < edgeDist) deletePoint(point);
