@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Point } from "../../../types/Plan";
 import { Look } from "../Room3D/look";
-import { DoorSpan } from "../TilePlanner/layout/doors";
+import { Fixtures } from "../TilePlanner/layout/fixtures";
 import { Layout } from "../TilePlanner/layout/layout";
 import { Orientation, photoArea } from "./sheet";
 
@@ -21,7 +21,7 @@ export function useRoomPhoto(
   rooms: Point[][],
   layout: Layout,
   look: Look,
-  doors: DoorSpan[]
+  fixtures: Fixtures
 ): Photo {
   const [photo, setPhoto] = useState<Photo>({ percent: 0 });
 
@@ -67,7 +67,7 @@ export function useRoomPhoto(
         renderer.dispose();
         dispose = () => {};
       };
-      renderer.setRoom(new RoomScene(rooms, layout, look, doors), DEFAULT_SUN_ANGLE);
+      renderer.setRoom(new RoomScene(rooms, layout, look, fixtures), DEFAULT_SUN_ANGLE);
       setPhoto({ image: renderer.toDataURL(), percent: 0 });
       if (raytracing) await renderer.startPhoto();
       else dispose();
@@ -81,7 +81,7 @@ export function useRoomPhoto(
       dispose();
       host.remove();
     };
-  }, [enabled, raytracing, orientation, rooms, layout, look, doors]);
+  }, [enabled, raytracing, orientation, rooms, layout, look, fixtures]);
 
   return photo;
 }

@@ -1,4 +1,5 @@
 import { Plan, Point } from "../../../../types/Plan";
+import { floorArea } from "./boolean";
 import { bounds, signedArea } from "./geometry";
 import { Layout, Piece } from "./layout";
 
@@ -39,12 +40,14 @@ export function groupLabel(index: number): string {
 }
 
 /** Equal for pieces that can be cut from the same template without flipping. */
-function shapeKey({ cut }: Piece): string {
+function shapeKey({ cut, cutHoles }: Piece): string {
   const box = bounds(cut);
-  return cut
-    .map((p) => `${round(p.x - box.x)},${round(p.y - box.y)}`)
-    .sort()
-    .join(" ");
+  const key = (points: Point[]) =>
+    points
+      .map((p) => `${round(p.x - box.x)},${round(p.y - box.y)}`)
+      .sort()
+      .join(" ");
+  return [key(cut), ...cutHoles.map(key).sort()].join("|");
 }
 
 /**
@@ -94,10 +97,11 @@ export function packCuts(cuts: Piece[]): number {
 export function tileNeed(
   rooms: Point[][],
   [width, height]: Plan["tileDims"],
-  { tilesWithoutReuse }: CutPlan
+  { tilesWithoutReuse }: CutPlan,
+  cutouts: Point[][] = []
 ) {
   const tileArea = width * height;
-  const net = rooms.reduce((sum, room) => sum + Math.abs(signedArea(room)), 0);
+  const net = floorArea(rooms, cutouts);
   const need = (area: number) => ({
     squareMeters: area / 10000,
     tiles: tileArea > 0 ? area / tileArea : 0,
@@ -143,6 +147,7 @@ export function computeCutPlan(
   };
 }
 
-function isRectangle({ cut, width, height }: Piece): boolean {
+function isRectangle({ cut, cutHoles, width, height }: Piece): boolean {
+  if (cutHoles.length > 0) return false;
   return Math.abs(width * height - Math.abs(signedArea(cut))) < 0.01;
 }

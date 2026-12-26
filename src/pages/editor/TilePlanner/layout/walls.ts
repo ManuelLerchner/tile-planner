@@ -51,6 +51,7 @@ export function withoutCorner(id: number, mesh: PolygonMesh): PolygonMesh {
     vertices: mesh.vertices.filter((vertex) => vertex.id !== id),
     edges: mesh.edges.filter(elsewhere),
     doors: mesh.doors?.filter(elsewhere),
+    cutouts: mesh.cutouts?.filter((corner) => corner !== id),
   };
 }
 
@@ -158,6 +159,10 @@ export function splitWall(
       { startID: id, endID: b },
     ],
     doors: splitDoors([a, b], id, { x, y }, mesh),
+    cutouts:
+      mesh.cutouts?.includes(a) && mesh.cutouts.includes(b)
+        ? [...mesh.cutouts, id]
+        : mesh.cutouts,
   };
 }
 
@@ -214,7 +219,8 @@ export function drawWallTo(
 export function addRectangle(
   from: Point,
   to: Point,
-  mesh: PolygonMesh
+  mesh: PolygonMesh,
+  cutout = false
 ): PolygonMesh {
   const first = getFreeID(mesh.vertices);
   const corners = [from, { x: to.x, y: from.y }, to, { x: from.x, y: to.y }];
@@ -231,5 +237,8 @@ export function addRectangle(
         endID: first + ((i + 1) % corners.length),
       })),
     ],
+    cutouts: cutout
+      ? [...(mesh.cutouts ?? []), ...corners.map((_, i) => first + i)]
+      : mesh.cutouts,
   };
 }

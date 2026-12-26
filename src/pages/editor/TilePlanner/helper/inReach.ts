@@ -9,6 +9,7 @@ import {
   lineThrough,
   position,
 } from "../layout/lines";
+import { cutoutAt, isCutout } from "../layout/cutouts";
 import { doorSpan } from "../layout/doors";
 import { InterfaceData } from "../TilePlanner";
 import { MouseData } from "../Window/Mouse";
@@ -26,9 +27,12 @@ export function cornerInReach(reach = CORNER_REACH): Vector | undefined {
   return dist <= reach ? corner : undefined;
 }
 
-export function wallInReach(reach = WALL_REACH): Edge | undefined {
+export function wallInReach(
+  reach = WALL_REACH,
+  edges = InterfaceData.drawData.edges
+): Edge | undefined {
   const mouse = MouseData.mouseScreenPos;
-  const [closest] = InterfaceData.drawData.edges
+  const [closest] = edges
     .map((edge) => ({
       edge,
       dist: distanceToSegment(
@@ -40,6 +44,21 @@ export function wallInReach(reach = WALL_REACH): Edge | undefined {
     .filter(({ dist }) => dist <= reach)
     .sort((a, b) => a.dist - b.dist);
   return closest?.edge;
+}
+
+/** Doors only make sense in the walls of a room. */
+export const doorWallInReach = () =>
+  wallInReach(
+    WALL_REACH,
+    InterfaceData.drawData.edges.filter(
+      ({ id }) => !isCutout(id[0], InterfaceData.mesh)
+    )
+  );
+
+/** Corners of the cutout under the mouse, away from its walls. */
+export function cutoutInReach(): number[] | undefined {
+  if (cornerInReach() || wallInReach()) return undefined;
+  return cutoutAt(MouseData.mouseGamePos, InterfaceData.mesh);
 }
 
 /** The wall whose length is written under the mouse. */

@@ -210,6 +210,7 @@ export const de: Translation = {
       Hand: "Bewegen",
       Wall: "Wand",
       Rectangle: "Rechteck",
+      Cutout: "Aussparung",
       Door: "Tür",
       Measure: "Messen",
       Note: "Notiz",
@@ -337,16 +338,18 @@ export const de: Translation = {
   help: {
     tools: "Werkzeuge",
     toolTexts: {
-      Hand: "Ziehe eine Ecke, Wand, Tür oder Notiz, um sie zu verschieben, oder eine freie Stelle, um den Plan zu bewegen. Klicke auf eine Wand oder Tür, um ihre Größe einzugeben. Ein Doppelklick auf eine Wand fügt eine Ecke ein. Scrollen zoomt.",
+      Hand: "Ziehe eine Ecke, Wand, Tür, Notiz oder Aussparung, um sie zu verschieben, oder eine freie Stelle, um den Plan zu bewegen. Klicke auf eine Wand oder Tür, um ihre Größe einzugeben. Ein Doppelklick auf eine Wand fügt eine Ecke ein. Scrollen zoomt.",
       Wall: "Klicke dorthin, wo die erste Wand beginnt, dann Ecke für Ecke. Tippe eine Länge und drücke Enter, um eine Wand mit genau dieser Länge in Richtung Mauszeiger zu zeichnen. Ein Klick auf die erste Ecke schließt den Raum, Esc hört auf. Ein Klick auf eine Wand fügt dort eine Ecke ein.",
       Rectangle:
         "Ziehe einen rechteckigen Raum auf oder klicke, um Breite und Höhe einzugeben.",
+      Cutout:
+        "Ziehe eine Fläche ohne Fliesen auf, zum Beispiel eine Säule, Duschwanne oder Kochinsel, oder klicke, um ihre Größe einzugeben. Andere Formen zeichnest du mit „Wand“ in den Raum und klickst dann mit diesem Werkzeug hinein.",
       Door: "Klicke auf eine Wand, um eine Tür einzufügen. Klicke auf die Tür, um ihre Breite zu ändern.",
       Measure:
         "Ziehe oder klicke zweimal, um zwischen Ecken, Wänden und Fugen zu messen.",
       Note: "Klicke auf eine Stelle, um eine Notiz zu schreiben. Notizen werden mitgedruckt.",
       Delete:
-        "Klicke auf eine Ecke, Tür, Notiz oder die Mitte einer Wand, um sie zu löschen.",
+        "Klicke auf eine Ecke, Tür, Notiz, Aussparung oder die Mitte einer Wand, um sie zu löschen.",
       Align: "Ziehe die Fliesen, um sie am Grundriss auszurichten.",
     },
     shortcuts: "Einrasten und Tasten",
@@ -359,7 +362,7 @@ export const de: Translation = {
       ["Esc", "Bricht das Ziehen ab."],
       ["Strg/Cmd + Z", "Rückgängig. Mit Umschalt: wiederholen."],
       [
-        "1 bis 8",
+        "1 bis 9",
         "Wählt ein Werkzeug. Während du eine Wand zeichnest, geben sie deren Länge ein.",
       ],
       ["F", "Passt den Plan ins Fenster ein."],
@@ -375,7 +378,7 @@ export const de: Translation = {
     ],
     area: "Fliesenbedarf",
     areaTexts: [
-      ["Ohne Verschnitt", "Die reine Fläche des Raums."],
+      ["Ohne Verschnitt", "Die reine Fläche des Raums ohne Aussparungen."],
       [
         "Mit Verschnitt",
         "Die Fläche aller Fliesen, wenn jeder Zuschnitt eine neue Fliese braucht.",

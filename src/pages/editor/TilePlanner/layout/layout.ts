@@ -1,6 +1,7 @@
 import { Plan, Point } from "../../../../types/Plan";
 import { TileMode } from "../../../../types/TileMode";
-import { bounds, clipToRect, minWidth, Rect, rotate, signedArea } from "./geometry";
+import { regionArea, subtract } from "./boolean";
+import { bounds, clipToRect, minWidth, Rect, rotate } from "./geometry";
 
 export type LayoutOptions = Omit<Plan, "mesh">;
 
@@ -8,11 +9,16 @@ export type Piece = {
   room: number;
   col: number;
   row: number;
+  /** Counts the pieces that a cutout splits a tile into. */
+  part: number;
   shape: Point[];
+  /** Cutouts that lie entirely inside the piece. */
+  holes: Point[][];
   /** The uncut tile this piece comes from, in the frame of the tiles. */
   tile: Rect;
   /** The shape in the frame of the tiles, which is how it is marked and cut. */
   cut: Point[];
+  cutHoles: Point[][];
   /** Size along the edges of the tile. */
   width: number;
   height: number;
@@ -73,9 +79,14 @@ export function tileOutline(
   ].map((corner) => rotate(corner, angle, origin));
 }
 
+const overlaps = (a: Rect, b: Rect) =>
+  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
 export function computeLayout(
   rooms: Point[][],
-  { tileDims: [w, h], tileOffset, tileMode, grout }: LayoutOptions
+  { tileDims: [w, h], tileOffset, tileMode, grout }: LayoutOptions,
+  /** Shapes that stay without tiles. */
+  cutouts: Point[][] = []
 ): Layout {
   const angle = patternAngle(tileMode);
   const layout: Layout = {
@@ -93,9 +104,18 @@ export function computeLayout(
   const origin = { x: all.x + tileOffset.x, y: all.y + tileOffset.y };
   layout.frame.origin = origin;
 
+  const turn = (points: Point[]) =>
+    points.map((corner) => rotate(corner, -angle, origin));
+  const turnBack = (points: Point[]) =>
+    points.map((corner) => rotate(corner, angle, origin));
+  const gaps = cutouts.map((cutout) => {
+    const polygon = turn(cutout);
+    return { polygon, box: bounds(polygon) };
+  });
+
   rooms.forEach((room, roomIndex) => {
     if (room.length < 3 || layout.tooManyTiles) return;
-    const turned = room.map((corner) => rotate(corner, -angle, origin));
+    const turned = turn(room);
     const box = bounds(turned);
     // One extra tile per side covers the shift of the patterns.
     const colStart = Math.floor((box.x - origin.x) / pitchX) - 1;
@@ -117,24 +137,33 @@ export function computeLayout(
           w,
           h,
         };
-        const cut = clipToRect(turned, tile);
-        if (cut.length < 3) continue;
-        const narrowest = minWidth(cut);
-        const area = Math.abs(signedArea(cut));
-        if (narrowest < MIN_PIECE_CM || area < MIN_PIECE_CM ** 2) continue;
+        const inRoom = clipToRect(turned, tile);
+        if (inRoom.length < 3) continue;
+        const touching = gaps
+          .filter(({ box }) => overlaps(box, tile))
+          .map(({ polygon }) => polygon);
 
-        const size = bounds(cut);
-        layout.pieces.push({
-          room: roomIndex,
-          col,
-          row,
-          shape: cut.map((corner) => rotate(corner, angle, origin)),
-          tile,
-          cut,
-          width: size.w,
-          height: size.h,
-          minWidth: narrowest,
-          full: w * h - area < 0.01,
+        subtract(inRoom, touching).forEach((region, part) => {
+          const { outer: cut, holes: cutHoles } = region;
+          const narrowest = minWidth(cut);
+          const area = regionArea(region);
+          if (narrowest < MIN_PIECE_CM || area < MIN_PIECE_CM ** 2) return;
+          const size = bounds(cut);
+          layout.pieces.push({
+            room: roomIndex,
+            col,
+            row,
+            part,
+            shape: turnBack(cut),
+            holes: cutHoles.map(turnBack),
+            tile,
+            cut,
+            cutHoles,
+            width: size.w,
+            height: size.h,
+            minWidth: narrowest,
+            full: w * h - area < 0.01,
+          });
         });
       }
     }

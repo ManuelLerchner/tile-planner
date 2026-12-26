@@ -6,7 +6,7 @@ import { Vector } from "p5";
 import { dist2d } from "../math/Vector";
 import { MouseData } from "../Window/Mouse";
 import { Edge } from "../data/DBConverter";
-import { doorInReach } from "../helper/inReach";
+import { cutoutInReach, doorInReach } from "../helper/inReach";
 
 export function lengthLabelPos({ start, end }: Edge): Vector {
   const offset = end
@@ -78,10 +78,14 @@ export function drawPolygons(p5: P5CanvasInstance) {
   }
 
   //highlight closest
+  const deletes =
+    tool === "Delete" &&
+    doorInReach() === undefined &&
+    cutoutInReach() === undefined;
   const edge =
     closestEdgeToMouse !== undefined && closestEdgeDist < closestVertexDist;
   if (edge) {
-    if (closestEdgeToMouse && tool === "Delete" && doorInReach() === undefined) {
+    if (closestEdgeToMouse && deletes) {
       const { start, end } = closestEdgeToMouse;
       const startScreenPos = toScreenPos(start);
       const endScreenPos = toScreenPos(end);
@@ -97,7 +101,7 @@ export function drawPolygons(p5: P5CanvasInstance) {
       );
     }
   } else {
-    if (closestVertexToMouse && tool === "Delete") {
+    if (closestVertexToMouse && deletes) {
       const pos = toScreenPos(closestVertexToMouse);
       p5.fill(255, 0, 0);
       p5.circle(pos.x, pos.y, 12);

@@ -1,6 +1,7 @@
 import { Point } from "../../../../types/Plan";
 import { computeCutPlan } from "./cutPlan";
 import { DoorSpan } from "./doors";
+import { Fixtures } from "./fixtures";
 import { bounds, rotate } from "./geometry";
 import { computeLayout, LayoutOptions, patternAngle, Piece } from "./layout";
 import { distanceToSegment } from "./lines";
@@ -74,10 +75,10 @@ export function findBestOffset(
   rooms: Point[][],
   options: LayoutOptions,
   narrowLimit: number,
-  doors: DoorSpan[] = []
+  { doors, cutouts }: Fixtures = { doors: [], cutouts: [] }
 ): Point {
   const score = (tileOffset: Point) => {
-    const layout = computeLayout(rooms, { ...options, tileOffset });
+    const layout = computeLayout(rooms, { ...options, tileOffset }, cutouts);
     const plan = computeCutPlan(layout, narrowLimit);
     const narrowest = Math.min(...layout.pieces.map((p) => p.minWidth));
     const inDoors =
@@ -99,13 +100,13 @@ export function findBestOffset(
   };
 
   const corners = rooms.filter((room) => room.length > 2).flat();
-  const current = computeLayout(rooms, options);
+  const current = computeLayout(rooms, options, cutouts);
   if (corners.length === 0 || current.tooManyTiles) return options.tileOffset;
 
   const box = bounds(corners);
   const angle = patternAngle(options.tileMode);
   // Search along the tile edges, where the pattern repeats.
-  const walls = corners.map((corner) =>
+  const walls = [...corners, ...cutouts.flat()].map((corner) =>
     rotate({ x: corner.x - box.x, y: corner.y - box.y }, -angle, ZERO)
   );
   const [w, h] = options.tileDims;

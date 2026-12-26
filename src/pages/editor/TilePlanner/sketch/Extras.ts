@@ -1,6 +1,7 @@
 import { P5CanvasInstance } from "react-p5-wrapper";
 import { Note } from "../../../../types/Drawing";
 import { Point } from "../../../../types/Plan";
+import { cutoutsFromMesh } from "../layout/cutouts";
 import { DoorSpan, doorSpans } from "../layout/doors";
 import { distance } from "../layout/lines";
 import { InterfaceData } from "../TilePlanner";
@@ -8,6 +9,8 @@ import { toScreenPos } from "../Window/UnitConverter";
 
 const DOOR = [251, 146, 60];
 const NOTE_SIZE = 14;
+/** Pixels between two lines. */
+const HATCH = 10;
 
 function label(p5: P5CanvasInstance, text: string, x: number, y: number) {
   p5.stroke(0);
@@ -61,6 +64,40 @@ export function drawNote(p5: P5CanvasInstance, note: Note, marked = false) {
   p5.textAlign(p5.CENTER, p5.CENTER);
   p5.text(note.text, x, y);
   p5.pop();
+}
+
+/** Hatched, like openings in a floor plan. */
+export function drawCutout(
+  p5: P5CanvasInstance,
+  corners: Point[],
+  color?: number[]
+) {
+  const points = corners.map(toScreenPos);
+  const xs = points.map(({ x }) => x);
+  const ys = points.map(({ y }) => y);
+  const [left, right] = [Math.min(...xs), Math.max(...xs)];
+  const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
+  const context = p5.drawingContext as CanvasRenderingContext2D;
+
+  p5.push();
+  context.beginPath();
+  points.forEach(({ x, y }) => context.lineTo(x, y));
+  context.closePath();
+  context.clip();
+  p5.noStroke();
+  p5.fill(color ? [...color, 90] : [15, 23, 42, 160]);
+  p5.rect(left, top, right - left, bottom - top);
+  p5.stroke(148, 163, 184, 150);
+  p5.strokeWeight(1);
+  const height = bottom - top;
+  for (let x = left - height; x < right; x += HATCH) {
+    p5.line(x, bottom, x + height, top);
+  }
+  p5.pop();
+}
+
+export function drawCutouts(p5: P5CanvasInstance) {
+  cutoutsFromMesh(InterfaceData.mesh).forEach((c) => drawCutout(p5, c));
 }
 
 export function drawDoors(p5: P5CanvasInstance) {

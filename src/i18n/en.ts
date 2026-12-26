@@ -206,6 +206,7 @@ export const en = {
       Hand: "Move",
       Wall: "Wall",
       Rectangle: "Rectangle",
+      Cutout: "Cutout",
       Door: "Door",
       Measure: "Measure",
       Note: "Note",
@@ -330,16 +331,18 @@ export const en = {
   help: {
     tools: "Tools",
     toolTexts: {
-      Hand: "Drag a corner, wall, door or note to move it, or anywhere else to move the plan. Click a wall or door to type its size, double-click a wall to add a corner. Scroll to zoom.",
+      Hand: "Drag a corner, wall, door, note or cutout to move it, or anywhere else to move the plan. Click a wall or door to type its size, double-click a wall to add a corner. Scroll to zoom.",
       Wall: "Click where the first wall starts, then corner after corner. Type a length and press Enter to draw a wall towards the cursor with exactly that length. Click the first corner to close the room, or press Esc to stop. A click on a wall adds a corner to it.",
       Rectangle:
         "Drag out a rectangular room, or click to type its width and height.",
+      Cutout:
+        "Drag out an area without tiles, such as a column, shower tray or kitchen island, or click to type its size. For other shapes, draw the outline inside the room with Wall and then click into it with this tool.",
       Door: "Click a wall to add a door. Click the door to change its width.",
       Measure:
         "Drag, or click twice, to measure between corners, walls and joints.",
       Note: "Click anywhere to write a note. Notes are printed with the plan.",
       Delete:
-        "Click a corner, door, note or the center of a wall to delete it.",
+        "Click a corner, door, note, cutout or the center of a wall to delete it.",
       Align: "Drag the tiles to align them with your floor plan.",
     },
     shortcuts: "Snapping and shortcuts",
@@ -351,7 +354,7 @@ export const en = {
       ["Alt", "Hold it to place things freely."],
       ["Esc", "Cancels what you are dragging."],
       ["Ctrl/Cmd + Z", "Undo. With Shift: redo."],
-      ["1 to 8", "Choose a tool. While you draw a wall, they set its length."],
+      ["1 to 9", "Choose a tool. While you draw a wall, they set its length."],
       ["F", "Fits the plan into the window."],
     ],
     settings: "Settings",
@@ -365,7 +368,7 @@ export const en = {
     ],
     area: "Tile count",
     areaTexts: [
-      ["Without waste", "The area of the room, without any loss from cutting."],
+      ["Without waste", "The area of the room without its cutouts and without any loss from cutting."],
       [
         "With waste",
         "The area of all tiles used when every cut takes a new tile.",
