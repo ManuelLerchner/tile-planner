@@ -1,12 +1,8 @@
+import { withoutWall } from "../layout/walls";
 import { InterfaceData } from "../TilePlanner";
-import { DrawingToVectors, Edge } from "./DBConverter";
+import { Edge } from "./DBConverter";
+import { setMesh } from "./setMesh";
 
 export function deleteEdge(edge: Edge) {
-  const { mesh } = InterfaceData;
-
-  mesh.edges = mesh.edges.filter(
-    (e) => e.startID !== edge.id[0] || e.endID !== edge.id[1]
-  );
-
-  InterfaceData.drawData = DrawingToVectors(mesh);
+  setMesh(withoutWall(edge.id, InterfaceData.mesh));
 }

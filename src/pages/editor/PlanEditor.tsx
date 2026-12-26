@@ -19,15 +19,18 @@ import { roomsFromMesh } from "./TilePlanner/data/rooms";
 import { computeCutPlan, tileNeed } from "./TilePlanner/layout/cutPlan";
 import { computeLayout } from "./TilePlanner/layout/layout";
 import { findBestOffset } from "./TilePlanner/layout/optimize";
-import { TilePlanner } from "./TilePlanner/TilePlanner";
+import { Question, TilePlanner } from "./TilePlanner/TilePlanner";
+import { fitView } from "./TilePlanner/Window/Window";
 import CutPlanPanel from "./layout/CutPlanPanel";
 import EditorLayout from "./layout/EditorLayout";
+import QuestionForm from "./layout/QuestionForm";
+import { usePlanHistory } from "./planHistory";
 import PrintDialog from "./print/PrintDialog";
+import { useShortcuts } from "./useShortcuts";
 
 const Room3D = lazy(() => import("./Room3D/Room3D"));
 
-/** Only moves the view. */
-const HAND = Tools[0];
+const [HAND, WALL] = Tools;
 const AUTOSAVE_MS = 20000;
 
 export default function PlanEditor({
@@ -52,10 +55,8 @@ export default function PlanEditor({
   header?: ReactNode;
   banner?: ReactNode;
 }) {
-  // The sketch edits the mesh in place, so it must own its copy.
-  const [plan, setPlan] = useState<Plan>(() =>
-    JSON.parse(JSON.stringify(initialPlan))
-  );
+  const { plan, change, undo, redo } = usePlanHistory(initialPlan);
+  const [question, setQuestion] = useState<Question>();
   const { t } = useLanguage();
   const [showHelp, setShowHelp] = useState(false);
   const [showPrint, setShowPrint] = useState(false);
@@ -68,14 +69,10 @@ export default function PlanEditor({
   const [narrowLimit, setNarrowLimit] = useState(5);
   const [drawLength, setDrawLength] = useState(100);
   const [interactTool, setInteractTool] = useState<InteractTool>(
-    onSave ? Tools[1] : HAND
+    // An existing room is mostly looked at or adjusted.
+    onSave && plan.mesh.vertices.length === 0 ? WALL : HAND
   );
-  const [markerMode, setMarkerMode] = useState<MarkerMode>("Ortho");
-
-  const change = useCallback(
-    (part: Partial<Plan>) => setPlan((old) => ({ ...old, ...part })),
-    []
-  );
+  const [markerMode, setMarkerMode] = useState<MarkerMode>("Free");
 
   const rooms = useMemo(() => roomsFromMesh(plan.mesh), [plan.mesh]);
   const layout = useMemo(() => computeLayout(rooms, plan), [rooms, plan]);
@@ -99,25 +96,55 @@ export default function PlanEditor({
     return () => clearInterval(interval);
   }, [readOnly]);
 
-  useEffect(() => {
-    if (!readOnly) setInteractTool(Tools[1]);
-  }, [markerMode, drawLength, readOnly]);
+  // Its position and corners only hold for the plan that was clicked.
+  useEffect(() => setQuestion(undefined), [plan.mesh, interactTool, show3D]);
+
+  const chooseTool = (tool: InteractTool) => {
+    setShow3D(false);
+    setInteractTool(tool);
+    // Aligning is about the cuts, so show how they change.
+    if (tool.name === "Align") setShowCutPlan(true);
+  };
+  const fit = () => {
+    setQuestion(undefined);
+    fitView(plan.mesh.vertices);
+  };
+
+  useShortcuts(
+    showHelp || showPrint
+      ? {}
+      : {
+          f: fit,
+          "mod+z": undo,
+          "mod+shift+z": redo,
+          "mod+y": redo,
+          ...(readOnly
+            ? {}
+            : Object.fromEntries(
+                Tools.map((tool, i) => [String(i + 1), () => chooseTool(tool)])
+              )),
+        }
+  );
 
   return (
     <EditorLayout
       interactTool={interactTool}
-      setInteractTool={(tool) => {
-        setShow3D(false);
-        setInteractTool(tool);
-        // Aligning is about the cuts, so show how they change.
-        if (tool.name === "Align") setShowCutPlan(true);
-      }}
+      setInteractTool={chooseTool}
+      undo={undo}
+      redo={redo}
+      onFit={fit}
       plan={plan}
       onPlanChange={change}
       drawLength={drawLength}
-      setDrawLength={setDrawLength}
+      setDrawLength={(length) => {
+        setDrawLength(length);
+        chooseTool(WALL);
+      }}
       markerMode={markerMode}
-      setMarkerMode={setMarkerMode}
+      setMarkerMode={(mode) => {
+        setMarkerMode(mode);
+        chooseTool(WALL);
+      }}
       onPrint={() => setShowPrint(true)}
       onEditDetails={onEditDetails}
       setShowHelp={setShowHelp}
@@ -142,7 +169,11 @@ export default function PlanEditor({
                 ? undefined
                 : () =>
                     change({
-                      tileOffset: findBestOffset(rooms, plan, narrowLimit),
+                      tileOffset: findBestOffset(
+                        rooms,
+                        plan,
+                        narrowLimit
+                      ),
                     })
             }
           />
@@ -179,14 +210,29 @@ export default function PlanEditor({
           grout={plan.grout}
           narrowLimit={narrowLimit}
           markerMode={markerMode}
+          readOnly={readOnly}
           onPlanChange={change}
+          onQuestion={setQuestion}
         />
       </div>
+
+      {question && (
+        <QuestionForm
+          // A new question starts with its own values.
+          key={JSON.stringify(question)}
+          question={question}
+          mesh={plan.mesh}
+          onAnswer={(mesh) => change({ mesh })}
+          onClose={() => setQuestion(undefined)}
+        />
+      )}
 
       {show3D && (
         <div className="absolute inset-0">
           <Suspense
-            fallback={<p className="p-6 text-slate-300">{t.editor.loading3D}</p>}
+            fallback={
+              <p className="p-6 text-slate-300">{t.editor.loading3D}</p>
+            }
           >
             <Room3D
               rooms={rooms}

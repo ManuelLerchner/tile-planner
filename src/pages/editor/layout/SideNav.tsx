@@ -32,11 +32,11 @@ export default function SideNav({
         </div>
       )}
 
-      <ul className="flex justify-between md:justify-start md:flex-col gap-1 p-1.5 md:p-3 md:mt-2">
+      <ul className="flex justify-between md:justify-start md:flex-col gap-0 md:gap-1 p-1 md:p-3 overflow-x-auto md:mt-2">
         {Tools.map((mode) => (
           <li
             key={mode.name}
-            className={`flex flex-col md:flex-row flex-1 md:flex-none items-center gap-0.5 md:gap-3 px-1 md:px-3 py-1.5 md:py-2.5 rounded-lg cursor-pointer font-semibold text-[11px] md:text-sm transition-all ${
+            className={`flex flex-col md:flex-row flex-1 md:flex-none items-center gap-0.5 md:gap-3 px-0.5 md:px-3 py-1.5 md:py-2.5 rounded-lg cursor-pointer font-semibold text-[10px] md:text-sm transition-all ${
               mode.name === currentTool.name
                 ? "bg-slate-700 text-teal-400"
                 : "text-slate-300 hover:bg-slate-700 hover:text-white"

@@ -12,7 +12,10 @@ A free online tile layout planner. Draw a room, choose a tile, and get the tile 
 
 ## Features
 
-- Draw the floor plan
+- Draw rooms wall by wall or as a rectangle, with right angles snapping into place
+- Drag corners and walls, or type exact lengths
+- Measure distances
+- Undo and redo
 - Select different tiling patterns
 - Move the tiles around
 - Automatically calculate the amount of tiles needed

@@ -58,6 +58,7 @@ export default function HelpModal({
             </div>
           ))}
         </div>
+        <Terms title={help.shortcuts} terms={help.shortcutTexts} />
         <Terms title={help.settings} terms={help.settingTexts} />
         <Terms title={help.area} terms={help.areaTexts} />
         <Terms title={help.export} terms={help.exportTexts} />

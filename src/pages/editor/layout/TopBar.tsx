@@ -8,11 +8,18 @@ import GridOnIcon from "@mui/icons-material/GridOn";
 import ViewInArIcon from "@mui/icons-material/ViewInAr";
 import SaveIcon from "@mui/icons-material/Save";
 import HelpIcon from "@mui/icons-material/Help";
+import UndoIcon from "@mui/icons-material/Undo";
+import RedoIcon from "@mui/icons-material/Redo";
+import FitScreenIcon from "@mui/icons-material/FitScreen";
 import { Edit } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 
 export default function TopBar({
   showSiteLinks,
+  readOnly,
+  undo,
+  redo,
+  onFit,
   onPrint,
   onEditDetails,
   setShowHelp,
@@ -24,6 +31,11 @@ export default function TopBar({
 }: {
   /** Home and language; off when the page has its own navigation. */
   showSiteLinks: boolean;
+  readOnly: boolean;
+  /** Omitted when there is nothing to take back or repeat. */
+  undo?: () => void;
+  redo?: () => void;
+  onFit: () => void;
   onPrint: () => void;
   onEditDetails?: () => void;
   show3D: boolean;
@@ -46,8 +58,9 @@ export default function TopBar({
     onClick?: () => void;
   }) => (
     <button
-      className="flex flex-col items-center gap-0.5 cursor-pointer hover:text-teal-400 text-slate-300 transition-colors hover:scale-105"
+      className="flex flex-col items-center gap-0.5 cursor-pointer enabled:hover:text-teal-400 text-slate-300 transition-colors enabled:hover:scale-105 disabled:opacity-40 disabled:cursor-default"
       aria-label={label}
+      disabled={!onClick}
       onClick={onClick}
     >
       {icon}
@@ -78,6 +91,27 @@ export default function TopBar({
           onClick={() => setShowHelp(true)}
         />
         {showSiteLinks && <LanguageSwitch />}
+        {!readOnly && (
+          <>
+            <Action
+              icon={<UndoIcon style={{ fontSize: "1.5rem" }} />}
+              label={t.editor.undo}
+              onClick={undo}
+            />
+            <Action
+              icon={<RedoIcon style={{ fontSize: "1.5rem" }} />}
+              label={t.editor.redo}
+              onClick={redo}
+            />
+          </>
+        )}
+        {!show3D && (
+          <Action
+            icon={<FitScreenIcon style={{ fontSize: "1.5rem" }} />}
+            label={t.editor.fit}
+            onClick={onFit}
+          />
+        )}
       </div>
 
       <div className="flex items-center gap-3 md:gap-6">

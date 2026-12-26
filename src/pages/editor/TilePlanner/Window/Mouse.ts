@@ -7,10 +7,14 @@ export const MouseData = {
   mouseScreenPos: new Vector(0, 0),
   mouseGamePos: new Vector(0, 0),
   mouseButton: undefined as "LEFT" | "RIGHT" | "MIDDLE" | undefined,
-  outside: false,
+  /** A finger covers what it points at, so it needs larger targets. */
+  touch: false,
+  // Until the mouse moves, its position is unknown.
+  outside: true,
 };
 
 export function updateMousePos(p5: P5CanvasInstance, e: MouseEvent) {
+  MouseData.touch = false;
   setMousePos(p5.mouseX, p5.mouseY);
 }
 

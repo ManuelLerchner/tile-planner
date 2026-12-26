@@ -14,7 +14,7 @@ export const en = {
     steps: [
       {
         title: "Draw the room",
-        text: "Set the corners with exact wall lengths, or start from a template and change it.",
+        text: "Draw it wall by wall with exact lengths, or start from a template and change it.",
       },
       {
         title: "Choose tile and joint",
@@ -77,7 +77,8 @@ export const en = {
         {
           image: "/terracotta-tile-3d-view-print.webp",
           alt: "Printed 3D view of a sunroom floor with terracotta tiles and anthracite grout",
-          caption: "Optional second page with the 3D view, here with ray tracing",
+          caption:
+            "Optional second page with the 3D view, here with ray tracing",
         },
       ],
     },
@@ -201,13 +202,22 @@ export const en = {
     loading3D: "Loading 3D view…",
     tools: {
       Hand: "Move",
-      Marker: "Marker",
-      Connect: "Connect",
+      Wall: "Wall",
+      Rectangle: "Rectangle",
+      Measure: "Measure",
       Delete: "Delete",
       Align: "Align",
     },
-    markerMode: "Marker mode:",
-    markerModes: { Free: "Free", Ortho: "Fixed length" },
+    undo: "Undo",
+    redo: "Redo",
+    fit: "Fit view",
+    wallLength: "Wall length",
+    apply: "Apply",
+    splitWall: "Add a corner",
+    width: "Width",
+    height: "Height",
+    markerMode: "Wall length:",
+    markerModes: { Free: "Free", Ortho: "Fixed" },
     tile: "Tile:",
     joint: "Joint:",
     tileWidth: "Tile width in cm",
@@ -313,18 +323,33 @@ export const en = {
   help: {
     tools: "Tools",
     toolTexts: {
-      Hand: "Press and drag to move the plan, scroll to zoom in and out.",
-      Marker:
-        "Click to place the first marker. To add more, click an existing marker first, then the new position.",
-      Connect: "Click two markers to connect them with a wall.",
-      Delete: "Click a marker or the center of a wall to delete it.",
+      Hand: "Drag a corner or wall to move it, or anywhere else to move the plan. Click a wall to type its length, double-click a wall to add a corner. Scroll to zoom.",
+      Wall: "Click where the first wall starts, then corner after corner. Click the first corner to close the room, or press Esc to stop. A click on a wall adds a corner to it.",
+      Rectangle:
+        "Drag out a rectangular room, or click to type its width and height.",
+      Measure:
+        "Drag, or click twice, to measure between corners, walls and joints.",
+      Delete:
+        "Click a corner or the center of a wall to delete it.",
       Align: "Drag the tiles to align them with your floor plan.",
     },
+    shortcuts: "Snapping and shortcuts",
+    shortcutTexts: [
+      [
+        "Snapping",
+        "Corners snap to right angles, extended walls and other corners, otherwise to whole cm.",
+      ],
+      ["Alt", "Hold it to place things freely."],
+      ["Esc", "Cancels what you are dragging."],
+      ["Ctrl/Cmd + Z", "Undo. With Shift: redo."],
+      ["1 to 6", "Choose a tool."],
+      ["F", "Fits the plan into the window."],
+    ],
     settings: "Settings",
     settingTexts: [
       [
-        "Marker mode",
-        "“Fixed length” places the next marker at the given distance, “Free” places it at the cursor.",
+        "Wall length",
+        "“Fixed” gives every new wall the given length and turns it in steps of 45°, “Free” ends it at the cursor.",
       ],
       ["Tile", "The size of the tiles and their pattern."],
       ["Joint", "The width of the grout joint between two tiles, in mm."],
@@ -332,12 +357,18 @@ export const en = {
     area: "Tile count",
     areaTexts: [
       ["Without waste", "The area of the room, without any loss from cutting."],
-      ["With waste", "The area of all tiles used when every cut takes a new tile."],
+      [
+        "With waste",
+        "The area of all tiles used when every cut takes a new tile.",
+      ],
       [
         "Cut plan",
         "Shows how many tiles to buy when offcuts are reused, and lists every cut by its letter. Red pieces are narrower than the limit you set.",
       ],
-      ["Suggest a layout", "Tries many starting points at walls and corners and suggests one with few cuts. A narrow cut counts as much as three ordinary ones. You can still move the tiles afterwards."],
+      [
+        "Suggest a layout",
+        "Tries many starting points at walls and corners and suggests one with few cuts. A narrow cut counts as much as three ordinary ones. You can still move the tiles afterwards.",
+      ],
     ],
     export: "Export",
     exportTexts: [
