@@ -11,6 +11,13 @@
     <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-pattern-brick-columns.webp</image:loc></image:image>
     <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-pattern-random-offset.webp</image:loc></image:image>
     <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-pattern-diagonal.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-look-white-porcelain.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-look-marble.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-look-concrete.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-look-dark-slate.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/room-door-tile-layout.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/shower-tray-tile-cutout.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/kitchen-island-tile-cutout.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://tile-planner.manuellerchner.de/en/tile-planner</loc>
@@ -22,6 +29,13 @@
     <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-pattern-brick-columns.webp</image:loc></image:image>
     <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-pattern-random-offset.webp</image:loc></image:image>
     <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-pattern-diagonal.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-look-white-porcelain.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-look-marble.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-look-concrete.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/tile-look-dark-slate.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/room-door-tile-layout.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/shower-tray-tile-cutout.webp</image:loc></image:image>
+    <image:image><image:loc>https://tile-planner.manuellerchner.de/kitchen-island-tile-cutout.webp</image:loc></image:image>
   </url>
   <url><loc>https://tile-planner.manuellerchner.de/demo/bathroom</loc></url>
   <url><loc>https://tile-planner.manuellerchner.de/demo/kitchen</loc></url>

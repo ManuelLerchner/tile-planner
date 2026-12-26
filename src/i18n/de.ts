@@ -68,6 +68,60 @@ export const de: Translation = {
         },
       ],
     },
+    looks: {
+      title: "Fliesenoptik in 3D testen",
+      text: "Wähle Material und Fugenfarbe und sieh sie in deinem Raum, in jedem Format.",
+      items: [
+        {
+          image: "/tile-look-white-porcelain.webp",
+          name: "Feinsteinzeug weiß",
+          alt: "Weiße Feinsteinzeugfliesen 60 × 60 cm mit grauer Fuge",
+          text: "60 × 60 cm mit grauer Fuge. Hell und ruhig, auch für kleine Räume.",
+        },
+        {
+          image: "/tile-look-marble.webp",
+          name: "Marmor",
+          alt: "Marmorfliesen 60 × 30 cm im Halbverband mit grauer Fuge",
+          text: "60 × 30 cm im Halbverband. Die Maserung ist auf jeder Fliese anders.",
+        },
+        {
+          image: "/tile-look-concrete.webp",
+          name: "Betonoptik",
+          alt: "Große Fliesen 80 × 80 cm in Betonoptik mit anthrazitfarbener Fuge",
+          text: "80 × 80 cm mit dunkler Fuge. Große Fliesen brauchen weniger Fugen.",
+        },
+        {
+          image: "/tile-look-dark-slate.webp",
+          name: "Dunkler Schiefer",
+          alt: "Dunkle Schieferfliesen 60 × 30 cm im wilden Verband mit grauer Fuge",
+          text: "60 × 30 cm im wilden Verband. Die helle Fuge betont das Muster.",
+        },
+      ],
+    },
+    openings: {
+      title: "Türen und Aussparungen einplanen",
+      text: "Der Plan lässt Flächen ohne Fliesen frei und berechnet die Zuschnitte rundherum.",
+      items: [
+        {
+          image: "/room-door-tile-layout.webp",
+          name: "Türen",
+          alt: "3D-Ansicht eines gefliesten Raums mit Holztür und großen Fliesen in Betonoptik",
+          text: "Setze Türen mit genauer Breite in die Wand. Der vorgeschlagene Verlegeplan vermeidet schmale Streifen an der Tür.",
+        },
+        {
+          image: "/shower-tray-tile-cutout.webp",
+          name: "Duschwanne",
+          alt: "Bad mit Marmorfliesen und einer Aussparung für die Duschwanne in der Ecke",
+          text: "Spare Dusche, Säule oder Schacht aus. Die Fliesen darunter zählen beim Bedarf nicht mit.",
+        },
+        {
+          image: "/kitchen-island-tile-cutout.webp",
+          name: "Kochinsel",
+          alt: "Küche mit dunklen Schieferfliesen und einer Aussparung für die Kochinsel",
+          text: "Gib die Größe ein und schiebe die Aussparung an ihren Platz. Die Schnittliste ändert sich sofort mit.",
+        },
+      ],
+    },
     print: {
       title: "Verlegeplan im Maßstab drucken",
       text: "Nimm den Plan als A4-Seite oder PDF mit in den Raum. Auf jeder geschnittenen Fliese steht ihr Maß, und die 3D-Ansicht kommt auf Wunsch als zweite Seite dazu.",
