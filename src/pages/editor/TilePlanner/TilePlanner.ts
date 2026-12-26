@@ -23,11 +23,14 @@ import { TileMode } from "../../../types/TileMode";
 import { FundamentData } from "./data/DBConverter";
 import { deleteEdge } from "./data/deleteEdge";
 import { deletePoint } from "./data/deletePoint";
+import { roomsFromMesh } from "./data/rooms";
 import { setMesh } from "./data/setMesh";
 import { dragHandle, Handle, handleInReach } from "./helper/handles";
 import {
   cornerInReach,
+  cutoutInReach,
   doorInReach,
+  doorWallInReach,
   noteInReach,
   placeOn,
   wallInReach,
@@ -35,6 +38,12 @@ import {
 import { nearestEdge } from "./helper/nearestEdge";
 import { nearestPoint } from "./helper/nearestPoint";
 import { wallTarget } from "./helper/wallTarget";
+import {
+  cutoutsFromMesh,
+  innerRoomAt,
+  makeCutout,
+  withoutShape,
+} from "./layout/cutouts";
 import { computeCutPlan, CutPlan } from "./layout/cutPlan";
 import { addDoor, doorAt, doorSpan, removeDoor } from "./layout/doors";
 import { computeLayout, Layout } from "./layout/layout";
@@ -52,6 +61,8 @@ import {
 } from "./layout/walls";
 import { dist2d } from "./math/Vector";
 import {
+  drawCutout,
+  drawCutouts,
   drawDoor,
   drawDoors,
   drawMeasure,
@@ -77,7 +88,7 @@ export type Question = {
       at: Point;
     }
   | { kind: "door"; index: number; width: number }
-  | { kind: "rectangle"; corner: Point }
+  | { kind: "rectangle"; corner: Point; cutout: boolean }
   /** Without an index the note does not exist yet. */
   | { kind: "note"; index?: number; at: Point; text: string }
 );
@@ -123,11 +134,12 @@ const arrowKeysPressed = {
 };
 
 function refreshLayout() {
-  const { drawData, tileDims, tileOffset, tileMode, grout, narrowLimit } =
+  const { mesh, tileDims, tileOffset, tileMode, grout, narrowLimit } =
     InterfaceData;
   InterfaceData.layout = computeLayout(
-    drawData.polygons.map((polygon) => polygon.vectors),
-    { tileDims: [tileDims.x, tileDims.y], tileOffset, tileMode, grout }
+    roomsFromMesh(mesh),
+    { tileDims: [tileDims.x, tileDims.y], tileOffset, tileMode, grout },
+    cutoutsFromMesh(mesh)
   );
   InterfaceData.cutPlan = computeCutPlan(InterfaceData.layout, narrowLimit);
 }
@@ -250,7 +262,10 @@ export function TilePlanner(p5: P5CanvasInstance) {
   };
 
   const stretches = () =>
-    InterfaceData.tool === "Rectangle" || InterfaceData.tool === "Measure";
+    ["Rectangle", "Cutout", "Measure"].includes(InterfaceData.tool);
+
+  const innerRoom = () =>
+    innerRoomAt(MouseData.mouseGamePos, InterfaceData.mesh);
 
   /** Where a rectangle or measurement would start or end. */
   const stretchPoint = (from?: Point): Point => {
@@ -258,7 +273,7 @@ export function TilePlanner(p5: P5CanvasInstance) {
     const { mesh, tool, layout, drawData } = InterfaceData;
     if (!snapping()) return { x, y };
     const reach = SNAP_REACH / pixelsPerCm();
-    if (tool === "Rectangle") {
+    if (tool !== "Measure") {
       return snapPoint({ x, y }, mesh, [], reach, true).point;
     }
     return snapMeasure(
@@ -290,7 +305,8 @@ export function TilePlanner(p5: P5CanvasInstance) {
     stretch = undefined;
     const [w, h] = [Math.abs(to.x - from.x), Math.abs(to.y - from.y)];
     if (Math.min(w, h) >= MIN_RECTANGLE) {
-      change(addRectangle(from, to, InterfaceData.mesh));
+      const { mesh, tool } = InterfaceData;
+      change(addRectangle(from, to, mesh, tool === "Cutout"));
     }
   };
 
@@ -299,6 +315,9 @@ export function TilePlanner(p5: P5CanvasInstance) {
     else if (left) endStretch();
     grabbed = undefined;
   };
+
+  const cornersOf = (ids: number[]) =>
+    ids.flatMap((id) => cornerOf(id, InterfaceData.mesh) ?? []);
 
   const drawHandle = (handle: Handle) => {
     const { mesh } = InterfaceData;
@@ -313,8 +332,12 @@ export function TilePlanner(p5: P5CanvasInstance) {
       if (span) drawDoor(p5, span, [45, 212, 191]);
       return;
     }
+    if (handle.kind === "cutout") {
+      drawCutout(p5, cornersOf(handle.corners), [45, 212, 191]);
+      return;
+    }
     const ids = handle.kind === "corner" ? [handle.id] : handle.wall;
-    const corners = ids.flatMap((id) => cornerOf(id, mesh) ?? []);
+    const corners = cornersOf(ids);
     if (corners.length === 0) return;
 
     if (grabbed && grabbed.start !== mesh) {
@@ -368,6 +391,14 @@ export function TilePlanner(p5: P5CanvasInstance) {
       p5.circle(x, y, 8);
       p5.pop();
     }
+    if (tool === "Cutout" && !stretch) {
+      const shape = innerRoom();
+      if (shape) drawCutout(p5, cornersOf(shape), [125, 255, 125]);
+    }
+    if (tool === "Delete") {
+      const shape = cutoutInReach();
+      if (shape) drawCutout(p5, cornersOf(shape), [255, 0, 0]);
+    }
     if (tool === "Door" || tool === "Delete") {
       const index = doorInReach();
       if (index !== undefined) {
@@ -375,7 +406,7 @@ export function TilePlanner(p5: P5CanvasInstance) {
         const color = tool === "Delete" ? [255, 0, 0] : [45, 212, 191];
         if (span) drawDoor(p5, span, color);
       } else if (tool === "Door") {
-        const wall = wallInReach();
+        const wall = doorWallInReach();
         const door = wall && doorAt(wall.id, placeOn(wall), mesh);
         const span = door && doorSpan(door, mesh);
         if (span) drawDoor(p5, span, [125, 255, 125]);
@@ -443,6 +474,7 @@ export function TilePlanner(p5: P5CanvasInstance) {
     p5.translate(width / 2, height / 2);
 
     showGrid(p5);
+    drawCutouts(p5);
     drawPolygons(p5);
 
     drawDoors(p5);
@@ -541,10 +573,14 @@ export function TilePlanner(p5: P5CanvasInstance) {
         if (target) drawWall(target);
         return;
       }
-      case "Rectangle": {
+      case "Rectangle":
+      case "Cutout": {
+        const cutout = tool === "Cutout";
         const corner = stretch?.from;
         stretch = undefined;
-        if (corner) ask({ kind: "rectangle", corner, screen });
+        const shape = cutout ? innerRoom() : undefined;
+        if (shape) change(makeCutout(shape, mesh));
+        else if (corner) ask({ kind: "rectangle", corner, cutout, screen });
         return;
       }
       case "Measure":
@@ -556,7 +592,7 @@ export function TilePlanner(p5: P5CanvasInstance) {
       case "Door": {
         const index = doorInReach();
         if (index !== undefined) return askDoor(index);
-        const wall = wallInReach();
+        const wall = doorWallInReach();
         const door = wall && doorAt(wall.id, placeOn(wall), mesh);
         if (door) change(addDoor(door, mesh));
         return;
@@ -577,6 +613,11 @@ export function TilePlanner(p5: P5CanvasInstance) {
         const door = cornerInReach() ? undefined : doorInReach();
         if (door !== undefined) {
           change(removeDoor(door, mesh));
+          return;
+        }
+        const shape = cutoutInReach();
+        if (shape) {
+          change(withoutShape(shape, mesh));
           return;
         }
         const [point, pointDist] = nearestPoint(mouseScreenPos);

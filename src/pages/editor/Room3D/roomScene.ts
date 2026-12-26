@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Point } from "../../../types/Plan";
+import { overlap } from "../TilePlanner/layout/boolean";
 import { DoorSpan, openings } from "../TilePlanner/layout/doors";
+import { Fixtures } from "../TilePlanner/layout/fixtures";
 import {
   clipToRect,
   pointInPolygon,
@@ -24,12 +26,28 @@ const TEXTURE_METRES = 1.3;
 
 type Wall = { mesh: THREE.Mesh; origin: THREE.Vector3; outward: THREE.Vector3 };
 
-const toShape = (points: Point[]) =>
-  new THREE.Shape(points.map((p) => new THREE.Vector2(p.x * M, p.y * M)));
+const toVectors = (points: Point[]) =>
+  points.map((p) => new THREE.Vector2(p.x * M, p.y * M));
+
+function toShape(points: Point[], holes: Point[][] = []) {
+  const shape = new THREE.Shape(toVectors(points));
+  shape.holes = holes.map((hole) => new THREE.Path(toVectors(hole)));
+  return shape;
+}
+
+/** A flat area at this height, seen from above. */
+function flat(shape: THREE.Shape, height: number, material: THREE.Material) {
+  const geometry = new THREE.ShapeGeometry(shape);
+  geometry.rotateX(-Math.PI / 2);
+  geometry.translate(0, height, 0);
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.receiveShadow = true;
+  return mesh;
+}
 
 function floorGeometry(layout: Layout, tone: number) {
   const { origin, angle } = layout.frame;
-  const geometries = layout.pieces.flatMap(({ cut, col, row, tile }) => {
+  const geometries = layout.pieces.flatMap(({ cut, cutHoles, col, row, tile }) => {
     const face = clipToRect(cut, {
       x: tile.x + EDGE,
       y: tile.y + EDGE,
@@ -37,7 +55,7 @@ function floorGeometry(layout: Layout, tone: number) {
       h: tile.h - 2 * EDGE,
     });
     if (face.length < 3) return [];
-    const geometry = new THREE.ExtrudeGeometry(toShape(face), {
+    const geometry = new THREE.ExtrudeGeometry(toShape(face, cutHoles), {
       depth: TILE_THICKNESS,
       bevelEnabled: false,
     });
@@ -226,7 +244,7 @@ export class RoomScene {
     rooms: Point[][],
     layout: Layout,
     look: Look,
-    doors: DoorSpan[] = []
+    { doors, cutouts }: Fixtures
   ) {
     this.rooms = rooms.filter((room) => room.length > 2);
     this.corners = this.rooms
@@ -261,6 +279,10 @@ export class RoomScene {
       roughness: 0.3,
       metalness: 1,
     });
+    const concrete = new THREE.MeshStandardMaterial({
+      color: "#b3afa7",
+      roughness: 0.95,
+    });
     const materials = { paint, skirting, door, metal };
 
     if (layout.pieces.length > 0) {
@@ -269,12 +291,14 @@ export class RoomScene {
       this.group.add(floor);
     }
     for (const room of this.rooms) {
-      const geometry = new THREE.ShapeGeometry(toShape(room));
-      geometry.rotateX(-Math.PI / 2);
-      geometry.translate(0, -GROUT_DEPTH, 0);
-      const screed = new THREE.Mesh(geometry, this.grout);
-      screed.receiveShadow = true;
-      this.group.add(screed);
+      this.group.add(
+        flat(toShape(room), -GROUT_DEPTH, this.grout),
+        ...cutouts
+          .flatMap((cutout) => overlap(cutout, room))
+          .map(({ outer, holes }) =>
+            flat(toShape(outer, holes), -GROUT_DEPTH / 2, concrete)
+          )
+      );
       this.walls.push(...buildWalls(room, doors, materials));
     }
     this.walls.forEach((wall) => this.group.add(wall.mesh));

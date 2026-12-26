@@ -7,16 +7,13 @@ import { useLanguage } from "../../i18n/LanguageProvider";
 import { Plan, Point } from "../../types/Plan";
 import LastPlanPlaceholder, { FRAME } from "./LastPlanPlaceholder";
 import RoomPreview from "../editor/Room3D/RoomPreview";
-import {
-  DoorSpan,
-  doorSpans,
-} from "../editor/TilePlanner/layout/doors";
+import { floorArea } from "../editor/TilePlanner/layout/boolean";
+import { Fixtures, fixturesOf } from "../editor/TilePlanner/layout/fixtures";
 import { roomsFromMesh } from "../editor/TilePlanner/data/rooms";
 import {
   computeCutPlan,
   withSpare,
 } from "../editor/TilePlanner/layout/cutPlan";
-import { signedArea } from "../editor/TilePlanner/layout/geometry";
 import { computeLayout, Layout } from "../editor/TilePlanner/layout/layout";
 
 /** New projects start empty, so look a few back for one with a room. */
@@ -28,19 +25,20 @@ type Preview = {
   plan: Plan;
   rooms: Point[][];
   layout: Layout;
-  doors: DoorSpan[];
+  fixtures: Fixtures;
 };
 
 function toPreview(row: DrawingRow): Preview {
   const plan = planFromRow(row);
   const rooms = roomsFromMesh(plan.mesh).filter((room) => room.length > 2);
+  const fixtures = fixturesOf(plan.mesh);
   return {
     id: row.id,
     name: row.projects.name,
     plan,
     rooms,
-    layout: computeLayout(rooms, plan),
-    doors: doorSpans(plan.mesh),
+    layout: computeLayout(rooms, plan, fixtures.cutouts),
+    fixtures,
   };
 }
 
@@ -75,9 +73,9 @@ export default function LastPlan({ userId }: { userId: string }) {
 
   if (preview === undefined) return <LastPlanPlaceholder />;
   if (preview === null) return null;
-  const { id, name, plan, rooms, layout, doors } = preview;
+  const { id, name, plan, rooms, layout, fixtures } = preview;
 
-  const area = rooms.reduce((sum, r) => sum + Math.abs(signedArea(r)), 0);
+  const area = floorArea(rooms, fixtures.cutouts);
   const { tilesWithReuse } = computeCutPlan(layout, 0);
   const facts = [
     [t.print.tile, `${plan.tileDims.join(" × ")} cm`],
@@ -139,7 +137,7 @@ export default function LastPlan({ userId }: { userId: string }) {
           mode="backdrop"
           rooms={rooms}
           layout={layout}
-          doors={doors}
+          fixtures={fixtures}
         />
       </div>
     </section>

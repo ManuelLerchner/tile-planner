@@ -97,7 +97,10 @@ test("a suggested layout leaves no narrow strip in a doorway", () => {
     grout: 0,
   };
   const rooms = [ROOM.vertices];
-  const tileOffset = findBestOffset(rooms, options, 5, doorSpans(withDoor));
+  const tileOffset = findBestOffset(rooms, options, 5, {
+    doors: doorSpans(withDoor),
+    cutouts: [],
+  });
   const atDoor = computeLayout(rooms, { ...options, tileOffset }).pieces.filter(
     ({ shape }) =>
       shape.some((p) => p.y < 0.01) && shape.some((p) => p.x > 155 && p.x < 245)

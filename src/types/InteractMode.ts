@@ -2,6 +2,7 @@ import CropSquareIcon from "@mui/icons-material/CropSquare";
 import MeetingRoomIcon from "@mui/icons-material/MeetingRoom";
 import StickyNote2Icon from "@mui/icons-material/StickyNote2";
 import StraightenIcon from "@mui/icons-material/Straighten";
+import TextureIcon from "@mui/icons-material/Texture";
 import TimelineIcon from "@mui/icons-material/Timeline";
 import DeleteIcon from "@mui/icons-material/Delete";
 import OpenWithIcon from "@mui/icons-material/OpenWith";
@@ -12,6 +13,7 @@ export type InteractTool = {
     | "Hand"
     | "Wall"
     | "Rectangle"
+    | "Cutout"
     | "Door"
     | "Measure"
     | "Note"
@@ -32,6 +34,10 @@ export const Tools: InteractTool[] = [
   {
     name: "Rectangle",
     icon: CropSquareIcon,
+  },
+  {
+    name: "Cutout",
+    icon: TextureIcon,
   },
   {
     name: "Door",

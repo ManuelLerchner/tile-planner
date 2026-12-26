@@ -1,5 +1,5 @@
 import { Plan, Point } from "../types/Plan";
-import { doorSpans } from "../pages/editor/TilePlanner/layout/doors";
+import { fixturesOf } from "../pages/editor/TilePlanner/layout/fixtures";
 import { bounds } from "../pages/editor/TilePlanner/layout/geometry";
 import {
   computeLayout,
@@ -30,10 +30,16 @@ export default function PlanThumbnail({
 }) {
   const { x, y, w, h } = bounds(rooms.flat());
   const margin = Math.max(w, h) * 0.02;
-  const { pieces } = computeLayout(rooms, plan);
+  const { doors, cutouts } = fixturesOf(plan.mesh);
+  const { pieces } = computeLayout(rooms, plan, cutouts);
   // One path per color keeps large plans with thousands of tiles light.
   const tiles = (full: boolean) =>
-    toPath(pieces.filter((p: Piece) => p.full === full).map((p) => p.shape));
+    toPath(
+      pieces
+        .filter((p: Piece) => p.full === full)
+        // Holes turn the other way round, which leaves them empty.
+        .flatMap((p) => [p.shape, ...p.holes])
+    );
 
   return (
     <svg
@@ -56,7 +62,7 @@ export default function PlanThumbnail({
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
       />
-      {doorSpans(plan.mesh).map(({ from, to }, i) => (
+      {doors.map(({ from, to }, i) => (
         <line
           key={i}
           x1={from.x}

@@ -1,7 +1,10 @@
 import { useLanguage } from "../../../i18n/LanguageProvider";
 import { Plan, Point } from "../../../types/Plan";
+import { overlap } from "../TilePlanner/layout/boolean";
+import { cutoutsFromMesh } from "../TilePlanner/layout/cutouts";
 import { CutPlan, tileNeed, withSpare } from "../TilePlanner/layout/cutPlan";
-import { bounds, centroid, signedArea } from "../TilePlanner/layout/geometry";
+import { bounds, signedArea } from "../TilePlanner/layout/geometry";
+import { labelSpot } from "../TilePlanner/layout/labelSpot";
 import { Layout, Piece } from "../TilePlanner/layout/layout";
 import PlanExtras from "./PlanExtras";
 import SheetPage, { INK, MUTED } from "./SheetPage";
@@ -18,7 +21,7 @@ function CutLabel({
   center: Point;
   mmPerCm: number;
 }) {
-  const label = fitLabel(piece.shape, text, mmPerCm);
+  const label = fitLabel(piece.shape, text, mmPerCm, piece.holes);
   if (!label) return null;
   return (
     <text
@@ -88,6 +91,9 @@ function WallDimension({
   );
 }
 
+const pieceKey = ({ room, col, row, part }: Piece) =>
+  [room, col, row, part].join();
+
 type Props = {
   name: string;
   description: string;
@@ -109,21 +115,31 @@ export default function PrintSheet({
 }: Props) {
   const { language, t } = useLanguage();
   const { width, height } = sheet.drawing;
+  const cutouts = cutoutsFromMesh(plan.mesh);
   const mmPerCm = 10 / sheet.scale;
   const box = bounds(rooms.flat());
   const toPaper = (p: Point): Point => ({
     x: width / 2 + (p.x - box.x - box.w / 2) * mmPerCm,
     y: height / 2 - (p.y - box.y - box.h / 2) * mmPerCm,
   });
-  const path = (points: Point[]) =>
-    points
-      .map(toPaper)
-      .map((p) => `${p.x.toFixed(3)},${p.y.toFixed(3)}`)
-      .join(" ");
+  const path = (outlines: Point[][]) =>
+    outlines
+      .map((points) => {
+        const corners = points
+          .map(toPaper)
+          .map((p) => `${p.x.toFixed(3)} ${p.y.toFixed(3)}`);
+        return `M${corners.join("L")}Z`;
+      })
+      .join("");
   const number = (value: number) =>
     value.toLocaleString(language, { maximumFractionDigits: 1 });
 
-  const { net, gross } = tileNeed(rooms, plan.tileDims, cutPlan);
+  const { net, gross } = tileNeed(
+    rooms,
+    plan.tileDims,
+    cutPlan,
+    cutouts
+  );
   const amount = ({ squareMeters, tiles }: typeof net) =>
     t.cutPlan.amount(number(squareMeters), number(tiles));
   const bar = scaleBar(sheet.scale);
@@ -154,9 +170,10 @@ export default function PrintSheet({
         }}
       >
         {layout.pieces.map((piece) => (
-          <polygon
-            key={`${piece.room},${piece.col},${piece.row}`}
-            points={path(piece.shape)}
+          <path
+            key={pieceKey(piece)}
+            d={path([piece.shape, ...piece.holes])}
+            fillRule="evenodd"
             fill={piece.full ? "white" : "#dbe7e5"}
             stroke="#6b7280"
             strokeWidth={0.15}
@@ -166,17 +183,41 @@ export default function PrintSheet({
           .filter((piece) => !piece.full)
           .map((piece) => (
             <CutLabel
-              key={`${piece.room},${piece.col},${piece.row}`}
+              key={pieceKey(piece)}
               piece={piece}
               mmPerCm={mmPerCm}
               text={`${number(piece.width)} × ${number(piece.height)}`}
-              center={toPaper(centroid(piece.shape))}
+              center={toPaper(labelSpot(piece.shape, piece.holes))}
+            />
+          ))}
+        <defs>
+          <pattern
+            id="cutout-hatch"
+            width={1.6}
+            height={1.6}
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
+          >
+            <line y2={1.6} stroke={MUTED} strokeWidth={0.2} />
+          </pattern>
+        </defs>
+        {cutouts
+          // The page only has space for what lies in the rooms.
+          .flatMap((cutout) => rooms.flatMap((room) => overlap(cutout, room)))
+          .map(({ outer, holes }, i) => (
+            <path
+              key={i}
+              d={path([outer, ...holes])}
+              fillRule="evenodd"
+              fill="url(#cutout-hatch)"
+              stroke={INK}
+              strokeWidth={0.35}
             />
           ))}
         {rooms.map((room, i) => (
           <g key={i}>
-            <polygon
-              points={path(room)}
+            <path
+              d={path([room])}
               fill="none"
               stroke={INK}
               strokeWidth={0.6}

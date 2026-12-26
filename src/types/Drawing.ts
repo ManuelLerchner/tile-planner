@@ -28,6 +28,8 @@ export interface PolygonMesh {
   /** Missing in plans from before there were doors. */
   doors?: Door[];
   notes?: Note[];
+  /** Corners of shapes that stay without tiles. */
+  cutouts?: number[];
 }
 
 export function getFreeID(vertices: Vertex[]) {

@@ -63,18 +63,19 @@ export default function QuestionForm({
           },
         };
       case "rectangle": {
-        const { corner } = question;
+        const { corner, cutout } = question;
         return {
           lengths: [
-            [t.editor.width, 300],
-            [t.editor.height, 200],
+            [t.editor.width, cutout ? 60 : 300],
+            [t.editor.height, cutout ? 60 : 200],
           ],
           // To the right and down on the screen, where y points up in the plan.
           submit: ([width, height]) =>
             addRectangle(
               corner,
               { x: corner.x + width, y: corner.y - height },
-              mesh
+              mesh,
+              cutout
             ),
         };
       }

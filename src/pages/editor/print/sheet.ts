@@ -1,5 +1,6 @@
 import { Point } from "../../../types/Plan";
-import { bounds, centroid, pointInPolygon, Rect } from "../TilePlanner/layout/geometry";
+import { bounds, pointInPolygon, Rect } from "../TilePlanner/layout/geometry";
+import { labelSpot } from "../TilePlanner/layout/labelSpot";
 
 export type Orientation = "portrait" | "landscape";
 
@@ -71,15 +72,16 @@ const LABEL_MM = { min: 1.2, max: 2.6, step: 0.1 };
 const LABEL_PADDING = 1.1;
 
 /**
- * The largest font size, in mm, at which a text around the center of mass
- * stays inside the shape. Undefined when even the smallest does not fit.
+ * The largest font size, in mm, at which a text around the label spot stays
+ * inside the shape. Undefined when even the smallest does not fit.
  */
 export function fitLabel(
   shape: Point[],
   text: string,
-  mmPerCm: number
+  mmPerCm: number,
+  holes: Point[][] = []
 ): { size: number; upright: boolean } | undefined {
-  const { x, y } = centroid(shape);
+  const { x, y } = labelSpot(shape, holes);
   const { w, h } = bounds(shape);
   const fits = (size: number, upright: boolean) => {
     const along = (text.length * GLYPH * size * LABEL_PADDING) / mmPerCm / 2;
@@ -90,8 +92,8 @@ export function fitLabel(
     );
     return (
       corners.every((corner) => pointInPolygon(corner, shape)) &&
-      // The corner of a notch can poke into the text between its corners.
-      !shape.some((p) => Math.abs(p.x - x) < dx && Math.abs(p.y - y) < dy)
+      // Corners of a notch or hole can poke into the text between its corners.
+      ![shape, ...holes].flat().some((p) => Math.abs(p.x - x) < dx && Math.abs(p.y - y) < dy)
     );
   };
 
