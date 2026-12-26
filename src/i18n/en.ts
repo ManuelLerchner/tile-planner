@@ -196,9 +196,11 @@ export const en = {
     view3D: "3D view",
     cutPlan: "Cut plan",
     print: "Print",
-    save: "Save",
-    saved: "Saved!",
-    saveError: "Could not save:",
+    saveStatus: {
+      saved: "Saved",
+      saving: "Saving…",
+      error: "Retry saving",
+    },
     loading3D: "Loading 3D view…",
     tools: {
       Hand: "Move",
@@ -383,7 +385,10 @@ export const en = {
         "Print",
         "Shows a preview, then prints the plan to scale on A4 with the size of each cut.",
       ],
-      ["Save", "Saves the plan. This also happens every 20 seconds."],
+      [
+        "Saving",
+        "Every change is saved by itself after a second. The cloud at the top right shows when that is done.",
+      ],
     ],
   },
 };

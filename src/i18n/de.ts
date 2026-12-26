@@ -200,9 +200,11 @@ export const de: Translation = {
     view3D: "3D-Ansicht",
     cutPlan: "Schnittplan",
     print: "Drucken",
-    save: "Speichern",
-    saved: "Gespeichert!",
-    saveError: "Speichern fehlgeschlagen:",
+    saveStatus: {
+      saved: "Gespeichert",
+      saving: "Speichert…",
+      error: "Neu versuchen",
+    },
     loading3D: "3D-Ansicht wird geladen…",
     tools: {
       Hand: "Bewegen",
@@ -390,7 +392,10 @@ export const de: Translation = {
         "Drucken",
         "Zeigt eine Vorschau und druckt den Plan im Maßstab auf A4, mit dem Maß jedes Zuschnitts.",
       ],
-      ["Speichern", "Speichert den Plan. Das passiert auch alle 20 Sekunden."],
+      [
+        "Speichern",
+        "Jede Änderung wird nach einer Sekunde von selbst gespeichert. Die Wolke oben rechts zeigt, wann das erledigt ist.",
+      ],
     ],
   },
 };

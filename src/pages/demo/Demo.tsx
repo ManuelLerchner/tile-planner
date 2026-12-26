@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { useLanguage } from "../../i18n/LanguageProvider";
 import { usePageMeta } from "../../hooks/usePageMeta";
@@ -31,6 +31,7 @@ function DemoEditor({ template }: { template: Template }) {
   const { name, description } = t.demo.templates[template.id];
   const [plan, setPlan] = useState(() => loadPlan(template));
   const [version, setVersion] = useState(0);
+  const shown = useRef(version);
 
   usePageMeta({
     title: t.demo.pageTitle(name),
@@ -39,15 +40,19 @@ function DemoEditor({ template }: { template: Template }) {
   });
 
   const save = useCallback(
-    async (edited: Plan) =>
-      localStorage.setItem(storageKey(template.id), JSON.stringify(edited)),
-    [template.id]
+    async (edited: Plan) => {
+      // The editor that a reset replaces still saves its last change.
+      if (shown.current !== version) return;
+      localStorage.setItem(storageKey(template.id), JSON.stringify(edited));
+    },
+    [template.id, version]
   );
 
   const reset = () => {
     localStorage.removeItem(storageKey(template.id));
     setPlan(template.plan);
-    setVersion(version + 1);
+    shown.current = version + 1;
+    setVersion(shown.current);
   };
 
   return (

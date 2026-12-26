@@ -2,10 +2,8 @@ import {
   lazy,
   ReactNode,
   Suspense,
-  useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from "react";
 import { ReactP5Wrapper } from "react-p5-wrapper";
@@ -24,15 +22,16 @@ import { Question, TilePlanner } from "./TilePlanner/TilePlanner";
 import { fitView } from "./TilePlanner/Window/Window";
 import CutPlanPanel from "./layout/CutPlanPanel";
 import EditorLayout from "./layout/EditorLayout";
+import SaveState from "./layout/SaveState";
 import QuestionForm from "./layout/QuestionForm";
 import { usePlanHistory } from "./planHistory";
 import PrintDialog from "./print/PrintDialog";
+import { useAutosave } from "./useAutosave";
 import { useShortcuts } from "./useShortcuts";
 
 const Room3D = lazy(() => import("./Room3D/Room3D"));
 
 const [HAND, WALL] = Tools;
-const AUTOSAVE_MS = 20000;
 
 export default function PlanEditor({
   initialPlan,
@@ -84,19 +83,7 @@ export default function PlanEditor({
   );
 
   const readOnly = !onSave;
-  const save = useCallback(async () => onSave?.(plan), [onSave, plan]);
-
-  // A ref keeps edits from restarting the timer and postponing the save.
-  const latestSave = useRef(save);
-  latestSave.current = save;
-  useEffect(() => {
-    if (readOnly) return;
-    const interval = setInterval(
-      () => latestSave.current().catch(console.error),
-      AUTOSAVE_MS
-    );
-    return () => clearInterval(interval);
-  }, [readOnly]);
+  const { status, flush } = useAutosave(plan, onSave);
 
   // Its position and corners only hold for the plan that was clicked.
   useEffect(() => setQuestion(undefined), [plan.mesh, interactTool, show3D]);
@@ -122,9 +109,15 @@ export default function PlanEditor({
           "mod+y": redo,
           ...(readOnly
             ? {}
-            : Object.fromEntries(
-                Tools.map((tool, i) => [String(i + 1), () => chooseTool(tool)])
-              )),
+            : {
+                "mod+s": flush,
+                ...Object.fromEntries(
+                  Tools.map((tool, i) => [
+                    String(i + 1),
+                    () => chooseTool(tool),
+                  ])
+                ),
+              }),
         }
   );
 
@@ -154,7 +147,7 @@ export default function PlanEditor({
       setShow3D={setShow3D}
       showCutPlan={showCutPlan}
       setShowCutPlan={setShowCutPlan}
-      save={readOnly ? undefined : save}
+      saveState={!readOnly && <SaveState status={status} retry={flush} />}
       readOnly={readOnly}
       header={header}
       banner={banner}
