@@ -2,6 +2,14 @@ import { Vector } from "p5";
 import { Point } from "../../../../types/Plan";
 import { WindowData } from "./Window";
 
+/** Distance in pixels at which things jump to a line while dragged. */
+export const SNAP_REACH = 10;
+
+export function pixelsPerCm(): number {
+  const { width, range, scale } = WindowData;
+  return (width / range) * scale;
+}
+
 export function toScreenPos(gamePos: Point): Vector {
   const { width, range, scale, transOffset } = WindowData;
   let x = (((gamePos.x + transOffset.x) * width) / range) * scale;

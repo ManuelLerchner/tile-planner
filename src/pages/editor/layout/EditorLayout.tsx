@@ -36,7 +36,7 @@ export default function EditorLayout({
   banner?: React.ReactNode;
   sidePanel?: React.ReactNode;
   children: React.ReactNode;
-} & Omit<React.ComponentProps<typeof TopBar>, "showSiteLinks">) {
+} & Omit<React.ComponentProps<typeof TopBar>, "showSiteLinks" | "readOnly">) {
   return (
     <div className="flex flex-col h-[100dvh]">
       {header}
@@ -50,7 +50,7 @@ export default function EditorLayout({
         )}
         <div className="flex flex-col flex-1 min-w-0 min-h-0">
           {banner}
-          <TopBar showSiteLinks={!header} {...topBar} />
+          <TopBar showSiteLinks={!header} readOnly={readOnly} {...topBar} />
           <div className="flex flex-col md:flex-row flex-1 min-h-0">
             <main className="relative bg-slate-900 flex-1 min-w-0 min-h-0 overflow-hidden">
               {children}

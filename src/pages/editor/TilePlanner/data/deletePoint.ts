@@ -1,15 +1,8 @@
 import { Vector } from "p5";
+import { withoutCorner } from "../layout/walls";
 import { InterfaceData } from "../TilePlanner";
-import { DrawingToVectors } from "./DBConverter";
+import { setMesh } from "./setMesh";
 
 export function deletePoint(point: Vector) {
-  const { mesh } = InterfaceData;
-
-  mesh.vertices = mesh.vertices.filter((vertex) => vertex.id !== point.z);
-
-  mesh.edges = mesh.edges.filter(
-    (edge) => edge.startID !== point.z && edge.endID !== point.z
-  );
-
-  InterfaceData.drawData = DrawingToVectors(mesh);
+  setMesh(withoutCorner(point.z, InterfaceData.mesh));
 }

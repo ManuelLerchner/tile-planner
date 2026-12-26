@@ -10,35 +10,64 @@ import {
   updateMousePos,
   zoom,
 } from "./Window/Mouse";
-import { toGamePos, toScreenPos } from "./Window/UnitConverter";
+import { pixelsPerCm, SNAP_REACH, toScreenPos } from "./Window/UnitConverter";
 import { WindowData, fitView, getWindowSize } from "./Window/Window";
 import { readTouches, TAP_TOLERANCE, Touches } from "./Window/Touch";
 import { showGrid } from "./sketch/Grid";
 
 import { PolygonMesh } from "../../../types/Drawing";
 import { InteractTool } from "../../../types/InteractMode";
+import { MarkerMode } from "../../../types/MarkerMode";
+import { Plan, Point } from "../../../types/Plan";
 import { TileMode } from "../../../types/TileMode";
-import { DrawingToVectors, FundamentData } from "./data/DBConverter";
-import { addEdge } from "./data/addEdge";
-import { addNewPoint } from "./data/addPoint";
+import { FundamentData } from "./data/DBConverter";
 import { deleteEdge } from "./data/deleteEdge";
 import { deletePoint } from "./data/deletePoint";
+import { setMesh } from "./data/setMesh";
+import { dragHandle, Handle, handleInReach } from "./helper/handles";
+import { placeOn, wallInReach } from "./helper/inReach";
 import { nearestEdge } from "./helper/nearestEdge";
 import { nearestPoint } from "./helper/nearestPoint";
-import { drawMarkerHelpLines } from "./sketch/MarkerHelpLines";
-import { drawPolygons } from "./sketch/PolygonDrawer";
-import { MarkerMode } from "../../../types/MarkerMode";
-import { connectHelpLines } from "./sketch/ConnectHelpLines";
+import { wallTarget } from "./helper/wallTarget";
 import { computeCutPlan, CutPlan } from "./layout/cutPlan";
 import { computeLayout, Layout } from "./layout/layout";
-import { Plan } from "../../../types/Plan";
+import { distance, minus } from "./layout/lines";
+import { outline, snapMeasure } from "./layout/measure";
+import { snapPoint } from "./layout/snap";
+import {
+  addRectangle,
+  cornerOf,
+  drawWallTo,
+  splitWall,
+  WallID,
+} from "./layout/walls";
+import { dist2d } from "./math/Vector";
+import { drawMeasure, drawRectangle } from "./sketch/Extras";
+import { drawMarkerHelpLines } from "./sketch/MarkerHelpLines";
+import { drawLengths, drawPolygons } from "./sketch/PolygonDrawer";
+import { drawGuides, drawRightAngles } from "./sketch/SnapGuides";
+
+/** Something the page has to ask the user after a click. */
+export type Question = {
+  /** Position of the click in pixels, from the top left of the canvas. */
+  screen: Point;
+} & (
+  | {
+      kind: "wall";
+      wall: WallID;
+      length: number;
+      /** The clicked place on the wall. */
+      at: Point;
+    }
+  | { kind: "rectangle"; corner: Point }
+);
 
 export const InterfaceData = {
   mesh: {} as PolygonMesh,
   drawData: {} as FundamentData,
   drawLength: 100 as number,
-  selectedPoint: undefined as Vector | undefined,
-  newPoint: undefined as Vector | undefined,
+  /** The corner that the next wall starts from. */
+  wallStart: undefined as number | undefined,
   tileOffset: new Vector() as Vector,
   tileDims: new Vector() as Vector,
   tileMode: "Straight" as TileMode,
@@ -51,11 +80,18 @@ export const InterfaceData = {
   } as Layout,
   cutPlan: undefined as CutPlan | undefined,
   onPlanChange: undefined as
-    | ((change: Pick<Plan, "mesh" | "tileOffset">) => void)
-    | undefined,
+    ((change: Pick<Plan, "mesh" | "tileOffset">) => void) | undefined,
+  /** Called with undefined as soon as the question no longer matters. */
+  onQuestion: undefined as ((question?: Question) => void) | undefined,
   markerMode: "Exact" as MarkerMode,
-  tool: "Marker" as InteractTool["name"],
+  tool: "Hand" as InteractTool["name"],
+  readOnly: false,
 };
+
+/** How far the mouse may slip, in pixels, and still click. */
+const CLICK_TOLERANCE = 3;
+/** Smaller rectangles are slips of the mouse, in cm. */
+const MIN_RECTANGLE = 5;
 
 const arrowKeysPressed = {
   up: false,
@@ -74,20 +110,26 @@ function refreshLayout() {
   InterfaceData.cutPlan = computeCutPlan(InterfaceData.layout, narrowLimit);
 }
 
-/** The sketch edits the mesh in place, so React has to be told about it. */
+/** Hands the state of the sketch over to React. */
 function publishPlan() {
   const { mesh, tileOffset, onPlanChange } = InterfaceData;
   refreshLayout();
   onPlanChange?.({
-    mesh: { ...mesh },
+    mesh,
     tileOffset: { x: tileOffset.x, y: tileOffset.y },
   });
 }
 
 export function TilePlanner(p5: P5CanvasInstance) {
   let viewFitted = false;
-  let dragging = false;
+  let shownMesh: PolygonMesh | undefined;
+  let press: { from: Vector; moved: boolean } | undefined;
   let touch: (Touches & { moved: boolean }) | undefined;
+  let grabbed:
+    | { handle: Handle; start: PolygonMesh; from: Point; anchors: Point[] }
+    | undefined;
+  /** The rectangle or distance being drawn; a fixed one just stays visible. */
+  let stretch: { from: Point; to: Point; fixed: boolean } | undefined;
 
   // p5 listens on the whole window, including toolbars and overlays.
   const canvas = () => (p5 as unknown as { canvas: HTMLCanvasElement }).canvas;
@@ -103,22 +145,185 @@ export function TilePlanner(p5: P5CanvasInstance) {
     }
   };
 
+  const canEdit = () =>
+    InterfaceData.tool === "Hand" && !InterfaceData.readOnly;
+  const snapping = () => !p5.keyIsDown(p5.ALT);
+
+  const cancelGrab = () => {
+    if (grabbed && grabbed.start !== InterfaceData.mesh) {
+      setMesh(grabbed.start);
+      refreshLayout();
+    }
+    grabbed = undefined;
+  };
+
+  const ask = (question?: Question) => InterfaceData.onQuestion?.(question);
+  const change = (mesh: PolygonMesh) => {
+    if (mesh === InterfaceData.mesh) return;
+    setMesh(mesh);
+    publishPlan();
+  };
+
+  const inReach = () =>
+    canEdit() && !MouseData.outside ? handleInReach() : undefined;
+
+  const grab = () => {
+    // A touch that the system interrupted never ends.
+    cancelGrab();
+    const handle = inReach();
+    const { x, y } = MouseData.mouseGamePos;
+    if (handle) {
+      const start = InterfaceData.mesh;
+      grabbed = { handle, start, from: { x, y }, anchors: [] };
+    }
+  };
+
+  const dragGrabbed = () => {
+    if (!grabbed) return;
+    const { mesh, anchors } = dragHandle(
+      grabbed.handle,
+      minus(MouseData.mouseGamePos, grabbed.from),
+      grabbed.start,
+      snapping() ? SNAP_REACH / pixelsPerCm() : 0
+    );
+    grabbed.anchors = anchors;
+    setMesh(mesh);
+    refreshLayout();
+  };
+
+  const stretches = () =>
+    InterfaceData.tool === "Rectangle" || InterfaceData.tool === "Measure";
+
+  /** Where a rectangle or measurement would start or end. */
+  const stretchPoint = (from?: Point): Point => {
+    const { x, y } = MouseData.mouseGamePos;
+    const { mesh, tool, layout, drawData } = InterfaceData;
+    if (!snapping()) return { x, y };
+    const reach = SNAP_REACH / pixelsPerCm();
+    if (tool === "Rectangle") {
+      return snapPoint({ x, y }, mesh, [], reach, true).point;
+    }
+    return snapMeasure(
+      { x, y },
+      from,
+      [
+        ...drawData.edges.map(({ start, end }): [Point, Point] => [start, end]),
+        ...layout.pieces.flatMap(({ shape }) => outline(shape)),
+      ],
+      reach
+    );
+  };
+
+  const startStretch = () => {
+    // The second click of a measurement ends it.
+    if (!stretches() || (stretch && !stretch.fixed)) return;
+    const from = stretchPoint();
+    stretch = { from, to: from, fixed: false };
+  };
+
+  const endStretch = () => {
+    if (!stretch || stretch.fixed) return;
+    const { from } = stretch;
+    const to = stretchPoint(from);
+    if (InterfaceData.tool === "Measure") {
+      stretch = { from, to, fixed: true };
+      return;
+    }
+    stretch = undefined;
+    const [w, h] = [Math.abs(to.x - from.x), Math.abs(to.y - from.y)];
+    if (Math.min(w, h) >= MIN_RECTANGLE) {
+      change(addRectangle(from, to, InterfaceData.mesh));
+    }
+  };
+
+  const drop = (left: boolean) => {
+    if (InterfaceData.tool === "Align" || grabbed) publishPlan();
+    else if (left) endStretch();
+    grabbed = undefined;
+  };
+
+  const drawHandle = (handle: Handle) => {
+    const { mesh } = InterfaceData;
+    const ids = handle.kind === "corner" ? [handle.id] : handle.wall;
+    const corners = ids.flatMap((id) => cornerOf(id, mesh) ?? []);
+    if (corners.length === 0) return;
+
+    if (grabbed && grabbed.start !== mesh) {
+      drawGuides(p5, corners[0], grabbed.anchors);
+      drawRightAngles(p5, ids);
+    }
+    const [a, b] = corners.map(toScreenPos);
+    p5.push();
+    if (b) {
+      p5.stroke(45, 212, 191);
+      p5.strokeWeight(5);
+      p5.line(a.x, a.y, b.x, b.y);
+    } else {
+      p5.stroke(0);
+      p5.strokeWeight(1);
+      p5.fill(45, 212, 191);
+      p5.circle(a.x, a.y, 16);
+    }
+    p5.pop();
+  };
+
+  /** Shows what a click or drag with the current tool would do. */
+  const drawToolPreview = () => {
+    const { tool } = InterfaceData;
+    const handle = grabbed?.handle ?? inReach();
+    const cursors: Partial<Record<InteractTool["name"], string>> = {
+      Hand: grabbed ? "grabbing" : handle ? "grab" : "move",
+      Delete: "",
+      Align: "move",
+    };
+    canvas().style.cursor = cursors[tool] ?? "crosshair";
+    if (handle) drawHandle(handle);
+
+    if (stretch) {
+      if (!stretch.fixed) stretch.to = stretchPoint(stretch.from);
+      const draw = tool === "Measure" ? drawMeasure : drawRectangle;
+      draw(p5, stretch.from, stretch.to);
+    }
+    if (MouseData.outside) return;
+
+    if (tool === "Wall") {
+      const target = wallTarget(snapping());
+      if (target) drawMarkerHelpLines(p5, target);
+    }
+    if (stretches() && (!stretch || stretch.fixed)) {
+      const { x, y } = toScreenPos(stretchPoint());
+      p5.push();
+      p5.fill(125, 255, 125, 200);
+      p5.stroke(0);
+      p5.strokeWeight(1);
+      p5.circle(x, y, 8);
+      p5.pop();
+    }
+  };
+
   p5.updateWithProps = (props) => {
     const dims = props.tileDims as number[];
     if (dims[0] > 0 && dims[1] > 0) {
       InterfaceData.tileDims = new Vector(dims[0], dims[1]);
     }
-    if (
-      InterfaceData.tool !== props.tool ||
-      InterfaceData.markerMode !== props.markerMode ||
-      InterfaceData.drawLength !== props.drawLength
-    ) {
-      InterfaceData.newPoint = undefined;
-      InterfaceData.selectedPoint = undefined;
+    if (InterfaceData.tool !== props.tool) {
+      InterfaceData.wallStart = undefined;
+      stretch = undefined;
     }
     InterfaceData.drawLength = props.drawLength as number;
     InterfaceData.tool = props.tool as InteractTool["name"];
-    InterfaceData.mesh = props.mesh as PolygonMesh;
+    InterfaceData.readOnly = props.readOnly as boolean;
+    InterfaceData.onQuestion =
+      props.onQuestion as typeof InterfaceData.onQuestion;
+    const mesh = props.mesh as PolygonMesh;
+    // Rendering for another reason must not take back a drag in progress.
+    if (mesh !== shownMesh) {
+      shownMesh = mesh;
+      if (mesh !== InterfaceData.mesh) {
+        grabbed = undefined;
+      }
+      setMesh(mesh);
+    }
     const { x, y } = props.tileOffset as Plan["tileOffset"];
     InterfaceData.tileOffset = new Vector(x, y);
     InterfaceData.grout = props.grout as number;
@@ -126,14 +331,12 @@ export function TilePlanner(p5: P5CanvasInstance) {
     InterfaceData.onPlanChange =
       props.onPlanChange as typeof InterfaceData.onPlanChange;
     InterfaceData.tileMode = props.tileMode as TileMode;
-    InterfaceData.drawData = DrawingToVectors(InterfaceData.mesh);
     InterfaceData.markerMode = props.markerMode as MarkerMode;
     refreshLayout();
   };
 
   p5.setup = () => {
-    InterfaceData.newPoint = undefined;
-    InterfaceData.selectedPoint = undefined;
+    InterfaceData.wallStart = undefined;
     const { width, height } = getWindowSize();
     p5.createCanvas(width, height, p5.P2D);
     canvas().style.touchAction = "none";
@@ -156,20 +359,18 @@ export function TilePlanner(p5: P5CanvasInstance) {
     showGrid(p5);
     drawPolygons(p5);
 
-    if (InterfaceData.tool === "Marker") {
-      drawMarkerHelpLines(p5);
-    }
+    drawLengths(p5);
 
-    if (InterfaceData.tool === "Connect") {
-      connectHelpLines(p5);
-    }
-
-    //show selectedPoint
-    const { selectedPoint } = InterfaceData;
-    if (selectedPoint) {
-      const screenPos = toScreenPos(selectedPoint);
+    const { wallStart, mesh } = InterfaceData;
+    const start =
+      wallStart === undefined ? undefined : cornerOf(wallStart, mesh);
+    // Undo may have taken the corner away.
+    if (!start) InterfaceData.wallStart = undefined;
+    drawToolPreview();
+    if (start) {
+      const { x, y } = toScreenPos(start);
       p5.fill(255, 0, 0);
-      p5.circle(screenPos.x, screenPos.y, 15);
+      p5.circle(x, y, 15);
     }
 
     // move via arrow keys
@@ -187,85 +388,102 @@ export function TilePlanner(p5: P5CanvasInstance) {
   };
 
   p5.mouseWheel = (e: WheelEvent) => {
-    if (onCanvas(e)) mouseWheel(e);
+    if (!onCanvas(e)) return;
+    ask(undefined);
+    mouseWheel(e);
   };
   p5.mouseReleased = (e: MouseEvent) => {
+    const left = MouseData.mouseButton === "LEFT";
     mouseReleased(e);
-    if (dragging && InterfaceData.tool === "Align") publishPlan();
-    dragging = false;
+    if (press?.moved) drop(left);
+    else if (press && left) click();
+    grabbed = undefined;
+    press = undefined;
   };
 
   p5.mousePressed = (e: MouseEvent) => {
     if (!onCanvas(e)) return;
-    dragging = true;
+    updateMousePos(p5, e);
+    press = { from: MouseData.mouseScreenPos.copy(), moved: false };
     mousePressed(e);
-    press();
+    ask(undefined);
+    if (MouseData.mouseButton !== "LEFT") return;
+    grab();
+    startStretch();
   };
 
-  const press = () => {
-    const oldPoint = InterfaceData.selectedPoint?.copy();
+  p5.doubleClicked = (e: MouseEvent) => {
+    if (!onCanvas(e) || inReach()?.kind !== "wall") return;
+    const wall = wallInReach();
+    if (!wall) return;
+    ask(undefined);
+    change(splitWall(wall.id, placeOn(wall), InterfaceData.mesh));
+  };
+
+  const click = () => {
     const { mouseScreenPos } = MouseData;
-
-    const [closestPoint, closestPointDist] = nearestPoint(mouseScreenPos);
-    InterfaceData.selectedPoint = closestPoint;
-
-    if (MouseData.mouseButton === "LEFT") {
-      if (InterfaceData.tool === "Marker") {
-        const { newPoint } = InterfaceData;
-        if (newPoint) {
-          addNewPoint(newPoint);
-          publishPlan();
-          InterfaceData.newPoint = undefined;
-          InterfaceData.selectedPoint = undefined;
-          return;
-        } else {
-          const { mesh } = InterfaceData;
-          if (mesh.vertices.length === 0) {
-            addNewPoint(toGamePos(MouseData.mouseScreenPos));
-            publishPlan();
-          }
-        }
-      }
-
-      if (InterfaceData.tool === "Delete") {
-        const [closestEdge, closestEdgeDist] = nearestEdge(mouseScreenPos);
-
-        if (closestPoint && closestPointDist < closestEdgeDist) {
-          deletePoint(closestPoint);
-          publishPlan();
-          InterfaceData.selectedPoint = undefined;
-          return;
-        } else if (closestEdge) {
-          deleteEdge(closestEdge);
-          publishPlan();
-          return;
-        }
-      }
-
-      if (InterfaceData.tool === "Connect") {
-        const newPoint = InterfaceData.selectedPoint;
-
-        if (newPoint && oldPoint) {
-          if (newPoint.equals(oldPoint)) return;
-
-          addEdge(oldPoint, newPoint);
-          publishPlan();
-        }
-
+    const { tool, mesh, drawData } = InterfaceData;
+    const screen = {
+      x: mouseScreenPos.x + WindowData.width / 2,
+      y: mouseScreenPos.y + WindowData.height / 2,
+    };
+    switch (tool) {
+      case "Hand": {
+        const handle = inReach();
+        if (handle?.kind !== "wall") return;
+        const wall = drawData.edges.find(({ id }) => id === handle.wall);
+        if (!wall) return;
+        const length = distance(wall.start, wall.end);
+        const at = placeOn(wall);
+        ask({ kind: "wall", wall: wall.id, length, at, screen });
         return;
+      }
+      case "Wall": {
+        const target = wallTarget(snapping());
+        if (!target) return;
+        const drawn = drawWallTo(InterfaceData.wallStart, target, mesh);
+        InterfaceData.wallStart = drawn.start;
+        change(drawn.mesh);
+        return;
+      }
+      case "Rectangle": {
+        const corner = stretch?.from;
+        stretch = undefined;
+        if (corner) ask({ kind: "rectangle", corner, screen });
+        return;
+      }
+      case "Measure":
+        // The first click only sets the start.
+        if (stretch && distance(stretch.from, stretchPoint(stretch.from)) > 0) {
+          endStretch();
+        }
+        return;
+      case "Delete": {
+        const [point, pointDist] = nearestPoint(mouseScreenPos);
+        const [edge, edgeDist] = nearestEdge(mouseScreenPos);
+        if (point && pointDist < edgeDist) deletePoint(point);
+        else if (edge) deleteEdge(edge);
+        else return;
+        publishPlan();
       }
     }
   };
 
   p5.mouseDragged = (e: MouseEvent) => {
-    const { outside } = MouseData;
+    if (!press) return;
 
-    if (outside || !dragging) return;
+    // p5 does not call mouseMoved while a button is down.
+    updateMousePos(p5, e);
+    const slipped = dist2d(MouseData.mouseScreenPos, press.from);
+    if (!press.moved && slipped < CLICK_TOLERANCE) return;
+    press.moved = true;
 
-    drag(
-      new Vector(e.movementX, e.movementY),
-      InterfaceData.tool === "Align"
-    );
+    if (grabbed) {
+      dragGrabbed();
+      return;
+    }
+    if (stretch && !stretch.fixed && e.buttons === 1) return;
+    drag(new Vector(e.movementX, e.movementY), InterfaceData.tool === "Align");
   };
 
   // Without these, p5 passes touches to the mouse handlers, which act before it
@@ -275,7 +493,16 @@ export function TilePlanner(p5: P5CanvasInstance) {
     if (!onCanvas(e)) return;
     const touches = readTouches(e, canvas());
     touch = { ...touches, moved: touches.count > 1 };
+    MouseData.touch = true;
     setMousePos(touches.x, touches.y);
+    ask(undefined);
+    if (touches.count === 1) {
+      grab();
+      startStretch();
+    } else {
+      cancelGrab();
+      stretch = undefined;
+    }
     return false;
   };
 
@@ -286,8 +513,12 @@ export function TilePlanner(p5: P5CanvasInstance) {
     if (!touch.moved && movement.mag() < TAP_TOLERANCE) return false;
 
     // Two fingers always move the view, also while aligning.
-    drag(movement, InterfaceData.tool === "Align" && next.count === 1);
+    const stretching = stretch && !stretch.fixed;
+    if (!grabbed && !stretching) {
+      drag(movement, InterfaceData.tool === "Align" && next.count === 1);
+    }
     setMousePos(next.x, next.y);
+    dragGrabbed();
     if (next.count > 1 && touch.spread > 0) zoom(next.spread / touch.spread);
     touch = { ...next, moved: true };
     return false;
@@ -299,13 +530,9 @@ export function TilePlanner(p5: P5CanvasInstance) {
       touch = { ...readTouches(e, canvas()), moved: true };
       return false;
     }
-    if (!touch.moved) {
-      MouseData.mouseButton = "LEFT";
-      press();
-      MouseData.mouseButton = undefined;
-    } else if (InterfaceData.tool === "Align") {
-      publishPlan();
-    }
+    if (touch.moved) drop(true);
+    else click();
+    grabbed = undefined;
     touch = undefined;
     return false;
   };
@@ -316,8 +543,11 @@ export function TilePlanner(p5: P5CanvasInstance) {
 
   p5.keyPressed = (e: KeyboardEvent) => {
     if (e.key === "Escape") {
-      InterfaceData.selectedPoint = undefined;
-      InterfaceData.newPoint = undefined;
+      // Otherwise the rest of the movement would pan the view.
+      if (grabbed || stretch) press = undefined;
+      cancelGrab();
+      stretch = undefined;
+      InterfaceData.wallStart = undefined;
     }
     if (e.key === "ArrowUp") {
       arrowKeysPressed.up = true;

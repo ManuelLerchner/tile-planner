@@ -7,9 +7,17 @@ import { dist2d } from "../math/Vector";
 import { MouseData } from "../Window/Mouse";
 import { Edge } from "../data/DBConverter";
 
+export function lengthLabelPos({ start, end }: Edge): Vector {
+  const offset = end
+    .copy()
+    .sub(start)
+    .rotate(-Math.PI / 2)
+    .setMag(20 + 5 * WindowData.scale);
+  return toScreenPos(start.copy().add(end).div(2)).add(offset);
+}
+
 export function drawPolygons(p5: P5CanvasInstance) {
   const { edges, polygons } = InterfaceData.drawData;
-  const { scale } = WindowData;
   const { tool, layout } = InterfaceData;
   const { mouseScreenPos } = MouseData;
 
@@ -62,28 +70,10 @@ export function drawPolygons(p5: P5CanvasInstance) {
       closestEdgeToMouse = edge;
     }
 
-    // Vector.dist would include z, which holds the vertex id.
-    const len = dist2d(start, end);
-
     //edge
     p5.strokeWeight(3);
     p5.stroke(255, 255, 255);
     p5.line(startScreenPos.x, startScreenPos.y, endScreenPos.x, endScreenPos.y);
-
-    const offset = end
-      .copy()
-      .sub(start)
-      .rotate(-p5.HALF_PI)
-      .setMag(20 + 5 * scale);
-
-    centerScreenPos.add(offset);
-
-    //length
-    p5.strokeWeight(1);
-    p5.stroke(0);
-    p5.fill(255);
-    p5.textSize(Math.min(12 + (len / 30) * scale, 20));
-    p5.text(p5.round(len, 1), centerScreenPos.x, centerScreenPos.y);
   }
 
   //highlight closest
@@ -106,10 +96,26 @@ export function drawPolygons(p5: P5CanvasInstance) {
       );
     }
   } else {
-    if (closestVertexToMouse && (tool === "Delete" || tool === "Connect")) {
+    if (closestVertexToMouse && tool === "Delete") {
       const pos = toScreenPos(closestVertexToMouse);
       p5.fill(255, 0, 0);
       p5.circle(pos.x, pos.y, 12);
     }
   }
+}
+
+export function drawLengths(p5: P5CanvasInstance) {
+  p5.push();
+  p5.textAlign(p5.CENTER, p5.CENTER);
+  p5.strokeWeight(1);
+  p5.stroke(0);
+  p5.fill(255);
+  for (const edge of InterfaceData.drawData.edges) {
+    // Vector.dist would include z, which holds the vertex id.
+    const len = dist2d(edge.start, edge.end);
+    const { x, y } = lengthLabelPos(edge);
+    p5.textSize(Math.min(12 + (len / 30) * WindowData.scale, 20));
+    p5.text(p5.round(len, 1), x, y);
+  }
+  p5.pop();
 }

@@ -2,7 +2,8 @@ import { Translation } from "./en";
 
 export const de: Translation = {
   landing: {
-    title: "Fliesenplaner online: kostenloser Verlegeplan mit Schnittliste und 3D",
+    title:
+      "Fliesenplaner online: kostenloser Verlegeplan mit Schnittliste und 3D",
     description:
       "Fliesen online planen, kostenlos und ohne Anmeldung. Raum zeichnen, Verlegemuster testen, Fliesenbedarf und Verschnitt berechnen, Plan im Maßstab drucken und in 3D ansehen.",
     heading: "Fliesenplaner: erst planen, dann schneiden",
@@ -16,7 +17,7 @@ export const de: Translation = {
     steps: [
       {
         title: "Raum zeichnen",
-        text: "Setze die Ecken mit genauen Wandlängen oder starte mit einer Vorlage und passe sie an.",
+        text: "Zeichne ihn Wand für Wand mit genauen Längen, oder starte mit einer Vorlage und passe sie an.",
       },
       {
         title: "Fliese und Fuge wählen",
@@ -24,7 +25,7 @@ export const de: Translation = {
       },
       {
         title: "Verlegeplan vorschlagen",
-        text: "Lass den Planer einen Startpunkt mit wenigen Schnitten suchen oder verschiebe die Fliesen selbst.",
+        text: "Lass den Planer einen Startpunkt mit wenigen Schnitten suchen, oder verschiebe die Fliesen selbst.",
       },
       {
         title: "Drucken und zuschneiden",
@@ -79,7 +80,8 @@ export const de: Translation = {
         {
           image: "/terrakotta-fliesen-3d-ansicht.webp",
           alt: "Gedruckte 3D-Ansicht eines Wintergartens mit Terrakottafliesen und Fuge in Anthrazit",
-          caption: "Optionale zweite Seite mit der 3D-Ansicht, hier mit Raytracing",
+          caption:
+            "Optionale zweite Seite mit der 3D-Ansicht, hier mit Raytracing",
         },
       ],
     },
@@ -90,7 +92,7 @@ export const de: Translation = {
       },
       {
         title: "Schnittliste und Plan zum Ausdrucken",
-        text: "Sieh das Maß jedes Zuschnitts in cm. Drucke einen klaren A4-Plan im Maßstab, mit dem Maß auf jeder geschnittenen Fliese.",
+        text: "Sieh das Maß jedes Zuschnitts in cm. Drucke einen klaren A4-Plan im Maßstab, mit dem Maß jeder geschnittenen Fliese.",
       },
       {
         title: "Vorschlag für den Startpunkt",
@@ -156,7 +158,8 @@ export const de: Translation = {
     noProjects: "Dieser Nutzer hat noch keine Projekte.",
     noAccess: "Nur Admins können die Nutzer sehen.",
     loadError: "Die Nutzer konnten nicht geladen werden:",
-    viewOnly: "Nur Ansicht. Du kannst die Projekte dieses Nutzers nicht ändern.",
+    viewOnly:
+      "Nur Ansicht. Du kannst die Projekte dieses Nutzers nicht ändern.",
     back: "Alle Nutzer",
     backToProjects: "Zurück zum Nutzer",
   },
@@ -203,13 +206,22 @@ export const de: Translation = {
     loading3D: "3D-Ansicht wird geladen…",
     tools: {
       Hand: "Bewegen",
-      Marker: "Punkt",
-      Connect: "Verbinden",
+      Wall: "Wand",
+      Rectangle: "Rechteck",
+      Measure: "Messen",
       Delete: "Löschen",
       Align: "Ausrichten",
     },
-    markerMode: "Punkte setzen:",
-    markerModes: { Free: "Frei", Ortho: "Feste Länge" },
+    undo: "Rückgängig",
+    redo: "Wiederholen",
+    fit: "Einpassen",
+    wallLength: "Wandlänge",
+    apply: "Übernehmen",
+    splitWall: "Ecke einfügen",
+    width: "Breite",
+    height: "Höhe",
+    markerMode: "Wandlänge:",
+    markerModes: { Free: "Frei", Ortho: "Fest" },
     tile: "Fliese:",
     joint: "Fuge:",
     tileWidth: "Breite der Fliese in cm",
@@ -228,8 +240,7 @@ export const de: Translation = {
       "Diese Fliesen sind zu klein für den Raum. Gib eine größere Fliese ein.",
     empty: "Zeichne einen geschlossenen Raum, um die Schnitte zu sehen.",
     toBuy: "Fliesen kaufen",
-    reuse: (tiles) =>
-      `${tiles}, wenn du Reststücke nutzt, plus 10 % Reserve`,
+    reuse: (tiles) => `${tiles}, wenn du Reststücke nutzt, plus 10 % Reserve`,
     fullTiles: "Ganze Fliesen",
     cutPieces: "Zuschnitte",
     narrowCuts: "Schmale Schnitte",
@@ -251,7 +262,8 @@ export const de: Translation = {
     orientation: "Seitenausrichtung",
     auto: "Automatisch",
     withPhoto: "3D-Ansicht als eigene Seite",
-    photoPending: "Wenn du jetzt druckst, kommt die einfache 3D-Ansicht aufs Papier.",
+    photoPending:
+      "Wenn du jetzt druckst, kommt die einfache 3D-Ansicht aufs Papier.",
     portrait: "Hochformat",
     landscape: "Querformat",
     tile: "Fliese",
@@ -294,7 +306,8 @@ export const de: Translation = {
     label: "Demo-Plan",
     reset: "Zurücksetzen",
     note: "Änderungen bleiben in diesem Browser.",
-    pageTitle: (name) => `${name} fliesen: Beispiel-Verlegeplan | Fliesenplaner`,
+    pageTitle: (name) =>
+      `${name} fliesen: Beispiel-Verlegeplan | Fliesenplaner`,
     pageDescription: (text) =>
       `${text} Verlegeplan online bearbeiten: Schnittliste, Fliesenbedarf und 3D-Ansicht, ohne Anmeldung.`,
     templates: {
@@ -305,7 +318,8 @@ export const de: Translation = {
       },
       kitchen: {
         name: "L-förmige Küche",
-        description: "Große Fliesen 60 × 60 cm in Betonoptik, über Eck verlegt.",
+        description:
+          "Große Fliesen 60 × 60 cm in Betonoptik, über Eck verlegt.",
       },
       sunroom: {
         name: "Wintergarten",
@@ -316,19 +330,33 @@ export const de: Translation = {
   help: {
     tools: "Werkzeuge",
     toolTexts: {
-      Hand: "Ziehen verschiebt den Plan, Scrollen zoomt.",
-      Marker:
-        "Klicke, um den ersten Punkt zu setzen. Für weitere Punkte klicke erst auf einen vorhandenen Punkt, dann auf die neue Position.",
-      Connect: "Klicke zwei Punkte an, um sie mit einer Wand zu verbinden.",
+      Hand: "Ziehe eine Ecke oder Wand, um sie zu verschieben, oder eine freie Stelle, um den Plan zu bewegen. Klicke auf eine Wand, um ihre Länge einzugeben. Ein Doppelklick auf eine Wand fügt eine Ecke ein. Scrollen zoomt.",
+      Wall: "Klicke dorthin, wo die erste Wand beginnt, dann Ecke für Ecke. Ein Klick auf die erste Ecke schließt den Raum, Esc hört auf. Ein Klick auf eine Wand fügt dort eine Ecke ein.",
+      Rectangle:
+        "Ziehe einen rechteckigen Raum auf oder klicke, um Breite und Höhe einzugeben.",
+      Measure:
+        "Ziehe oder klicke zweimal, um zwischen Ecken, Wänden und Fugen zu messen.",
       Delete:
-        "Klicke auf einen Punkt oder die Mitte einer Wand, um sie zu löschen.",
+        "Klicke auf eine Ecke oder die Mitte einer Wand, um sie zu löschen.",
       Align: "Ziehe die Fliesen, um sie am Grundriss auszurichten.",
     },
+    shortcuts: "Einrasten und Tasten",
+    shortcutTexts: [
+      [
+        "Einrasten",
+        "Ecken rasten an rechten Winkeln, verlängerten Wänden und anderen Ecken ein, sonst auf ganze cm.",
+      ],
+      ["Alt", "Gedrückt halten, um frei zu platzieren."],
+      ["Esc", "Bricht das Ziehen ab."],
+      ["Strg/Cmd + Z", "Rückgängig. Mit Umschalt: wiederholen."],
+      ["1 bis 6", "Wählt ein Werkzeug."],
+      ["F", "Passt den Plan ins Fenster ein."],
+    ],
     settings: "Einstellungen",
     settingTexts: [
       [
-        "Punkte setzen",
-        "„Feste Länge“ setzt den nächsten Punkt im angegebenen Abstand, „Frei“ setzt ihn am Mauszeiger.",
+        "Wandlänge",
+        "„Fest“ gibt jeder neuen Wand die angegebene Länge und dreht sie in 45°-Schritten, „Frei“ endet am Mauszeiger.",
       ],
       ["Fliese", "Die Größe der Fliesen und ihr Verlegemuster."],
       ["Fuge", "Die Breite der Fuge zwischen zwei Fliesen, in mm."],
