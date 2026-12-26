@@ -6,7 +6,6 @@ import LocalPrintshopIcon from "@mui/icons-material/LocalPrintshop";
 import ContentCutIcon from "@mui/icons-material/ContentCut";
 import GridOnIcon from "@mui/icons-material/GridOn";
 import ViewInArIcon from "@mui/icons-material/ViewInAr";
-import SaveIcon from "@mui/icons-material/Save";
 import HelpIcon from "@mui/icons-material/Help";
 import UndoIcon from "@mui/icons-material/Undo";
 import RedoIcon from "@mui/icons-material/Redo";
@@ -27,7 +26,7 @@ export default function TopBar({
   setShow3D,
   showCutPlan,
   setShowCutPlan,
-  save,
+  saveState,
 }: {
   /** Home and language; off when the page has its own navigation. */
   showSiteLinks: boolean;
@@ -43,7 +42,7 @@ export default function TopBar({
   showCutPlan: boolean;
   setShowCutPlan: (show: boolean) => void;
   setShowHelp: React.Dispatch<React.SetStateAction<boolean>>;
-  save?: () => Promise<void>;
+  saveState?: React.ReactNode;
 }) {
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -136,20 +135,7 @@ export default function TopBar({
           label={t.editor.print}
           onClick={onPrint}
         />
-        {save && (
-          <Action
-            icon={<SaveIcon style={{ fontSize: "1.5rem" }} />}
-            label={t.editor.save}
-            onClick={async () => {
-              try {
-                await save();
-                alert(t.editor.saved);
-              } catch (error) {
-                alert(`${t.editor.saveError} ${(error as Error).message}`);
-              }
-            }}
-          />
-        )}
+        {saveState}
       </div>
     </div>
   );
