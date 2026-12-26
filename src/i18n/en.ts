@@ -65,6 +65,60 @@ export const en = {
         },
       ],
     },
+    looks: {
+      title: "Try tile looks in 3D",
+      text: "Choose a material and grout color and see them in your room, in any size.",
+      items: [
+        {
+          image: "/tile-look-white-porcelain.webp",
+          name: "White porcelain",
+          alt: "White porcelain tiles 60 × 60 cm with grey grout",
+          text: "60 × 60 cm with grey grout. Bright and calm, also in small rooms.",
+        },
+        {
+          image: "/tile-look-marble.webp",
+          name: "Marble",
+          alt: "Marble tiles 60 × 30 cm in a brick pattern with grey grout",
+          text: "60 × 30 cm in a brick pattern. The veins differ on every tile.",
+        },
+        {
+          image: "/tile-look-concrete.webp",
+          name: "Concrete",
+          alt: "Large concrete-look tiles 80 × 80 cm with anthracite grout",
+          text: "80 × 80 cm with dark grout. Large tiles need fewer joints.",
+        },
+        {
+          image: "/tile-look-dark-slate.webp",
+          name: "Dark slate",
+          alt: "Dark slate tiles 60 × 30 cm with random offset and grey grout",
+          text: "60 × 30 cm with a random offset. The light grout brings out the pattern.",
+        },
+      ],
+    },
+    openings: {
+      title: "Plan around doors and cutouts",
+      text: "The plan leaves areas without tiles empty and works out the cuts around them.",
+      items: [
+        {
+          image: "/room-door-tile-layout.webp",
+          name: "Doors",
+          alt: "3D view of a tiled room with a wooden door and large concrete-look tiles",
+          text: "Add doors with their exact width. The suggested layout avoids narrow strips in the doorway.",
+        },
+        {
+          image: "/shower-tray-tile-cutout.webp",
+          name: "Shower tray",
+          alt: "Bathroom with marble tiles and a cutout for the shower tray in the corner",
+          text: "Leave out a shower, column or pipe chase. The tile count skips the area below.",
+        },
+        {
+          image: "/kitchen-island-tile-cutout.webp",
+          name: "Kitchen island",
+          alt: "Kitchen with dark slate tiles and a cutout for the kitchen island",
+          text: "Type its size and drag it into place. The cut list updates right away.",
+        },
+      ],
+    },
     print: {
       title: "Print your tile layout to scale",
       text: "Take the plan to the room as an A4 page or PDF. Every cut tile carries its size, and the 3D view can be added as a second page.",

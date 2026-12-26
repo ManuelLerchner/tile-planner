@@ -10,6 +10,10 @@ A free online tile layout planner. Draw a room, choose a tile, and get the tile 
 | --- | --- |
 | ![Printed tile layout plan of a sunroom with the size of every cut tile](public/tile-layout-plan-print.webp) | ![Ray-traced 3D view of a terracotta tile floor with anthracite grout](public/tile-planner-3d.jpg) |
 
+| Tile looks | Doors | Cutouts |
+| --- | --- | --- |
+| ![Marble tiles 60 × 30 cm in a brick pattern](public/tile-look-marble.webp) | ![Tiled room with a wooden door](public/room-door-tile-layout.webp) | ![Bathroom floor with a cutout for the shower tray](public/shower-tray-tile-cutout.webp) |
+
 ## Features
 
 - Draw rooms wall by wall or as a rectangle, with right angles snapping into place
@@ -24,7 +28,7 @@ A free online tile layout planner. Draw a room, choose a tile, and get the tile 
 - Print the plan to scale on A4, or save it as PDF
 - Cut plan with numbered pieces, narrow-cut warnings and offcut reuse
 - Suggest a layout with few cuts
-- 3D view with ray-traced photos
+- 3D view with ray-traced photos in five tile looks
 - Demo without login, in English and German
 - Read-only admin view of all users and their projects
 

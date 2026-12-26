@@ -6,12 +6,48 @@ import {
   TRANSLATIONS,
   useLanguage,
 } from "../../i18n/LanguageProvider";
+import { Translation } from "../../i18n/en";
 import { useAuth } from "../../hooks/useAuth";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import TopBar from "../../components/TopBar";
 import PlanPreview from "../../components/PlanPreview";
 import { TEMPLATES } from "../demo/templates";
 import { ALTERNATES, PATHS } from "./paths";
+
+function Gallery({
+  title,
+  text,
+  items,
+  columns,
+}: Translation["landing"]["patterns"] & {
+  /** Grid columns on wide screens. */
+  columns: string;
+}) {
+  return (
+    <section className="py-10">
+      <h2 className="text-2xl font-semibold mb-2">{title}</h2>
+      <p className="text-slate-300 mb-6 max-w-2xl">{text}</p>
+      <div className={"grid sm:grid-cols-2 gap-6 " + columns}>
+        {items.map(({ image, name, alt, text }) => (
+          <figure key={image}>
+            <img
+              src={image}
+              alt={alt}
+              width={1200}
+              height={900}
+              loading="lazy"
+              className="rounded-lg w-full h-auto"
+            />
+            <figcaption className="mt-3">
+              <h3 className="font-semibold">{name}</h3>
+              <p className="text-sm text-slate-300">{text}</p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export default function Landing({ lang }: { lang: Language }) {
   const { user } = useAuth();
@@ -81,9 +117,7 @@ export default function Landing({ lang }: { lang: Language }) {
                     label={name}
                   />
                   <h3 className="font-semibold mt-4">{name}</h3>
-                  <p className="text-sm text-slate-300">
-                    {description}
-                  </p>
+                  <p className="text-sm text-slate-300">{description}</p>
                 </Link>
               );
             })}
@@ -103,28 +137,9 @@ export default function Landing({ lang }: { lang: Language }) {
           </ol>
         </section>
 
-        <section className="py-10">
-          <h2 className="text-2xl font-semibold mb-2">{text.patterns.title}</h2>
-          <p className="text-slate-300 mb-6 max-w-2xl">{text.patterns.text}</p>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {text.patterns.items.map(({ image, name, alt, text }) => (
-              <figure key={image}>
-                <img
-                  src={image}
-                  alt={alt}
-                  width={1200}
-                  height={900}
-                  loading="lazy"
-                  className="rounded-lg w-full h-auto"
-                />
-                <figcaption className="mt-3">
-                  <h3 className="font-semibold">{name}</h3>
-                  <p className="text-sm text-slate-300">{text}</p>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
+        <Gallery {...text.patterns} columns="lg:grid-cols-3" />
+        <Gallery {...text.looks} columns="lg:grid-cols-4" />
+        <Gallery {...text.openings} columns="lg:grid-cols-3" />
 
         <section className="py-10">
           <h2 className="text-2xl font-semibold mb-2">{text.print.title}</h2>
