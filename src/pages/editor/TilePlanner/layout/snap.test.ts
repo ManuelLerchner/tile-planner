@@ -1,7 +1,7 @@
 import { PolygonMesh } from "../../../../types/Drawing";
 import { Point } from "../../../../types/Plan";
 import { rotate } from "./geometry";
-import { snapPoint, snapWall } from "./snap";
+import { snapDirection, snapPoint, snapWall } from "./snap";
 import { neighborsOf, withoutCorner } from "./walls";
 
 const room = (points: Point[]): PolygonMesh => ({
@@ -96,4 +96,19 @@ test("lines a wall up with another corner", () => {
   // The normal of the wall from 2 to 3 points down, to y = 0.
   expect(snapWall([2, 3], -97, mesh, 5).offset).toBeCloseTo(-100);
   expect(snapWall([2, 3], -30.3, mesh, 5).offset).toBeCloseTo(-30);
+});
+
+test("a typed length follows right angles near the mouse", () => {
+  const mesh = {
+    vertices: [
+      { id: 0, x: 0, y: 0 },
+      { id: 1, x: 100, y: 0 },
+    ],
+    edges: [{ startID: 0, endID: 1 }],
+  };
+  expect(snapDirection({ x: 100, y: 4 }, mesh)).toEqual({ x: 1, y: 0 });
+  expect(snapDirection({ x: -4, y: -100 }, mesh)).toEqual({ x: 0, y: -1 });
+  const free = snapDirection({ x: 100, y: 30 }, mesh)!;
+  expect(free.y / free.x).toBeCloseTo(0.3);
+  expect(snapDirection({ x: 0, y: 0 }, mesh)).toBeUndefined();
 });

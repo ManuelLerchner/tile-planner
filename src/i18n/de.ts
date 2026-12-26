@@ -338,7 +338,7 @@ export const de: Translation = {
     tools: "Werkzeuge",
     toolTexts: {
       Hand: "Ziehe eine Ecke, Wand, Tür oder Notiz, um sie zu verschieben, oder eine freie Stelle, um den Plan zu bewegen. Klicke auf eine Wand oder Tür, um ihre Größe einzugeben. Ein Doppelklick auf eine Wand fügt eine Ecke ein. Scrollen zoomt.",
-      Wall: "Klicke dorthin, wo die erste Wand beginnt, dann Ecke für Ecke. Ein Klick auf die erste Ecke schließt den Raum, Esc hört auf. Ein Klick auf eine Wand fügt dort eine Ecke ein.",
+      Wall: "Klicke dorthin, wo die erste Wand beginnt, dann Ecke für Ecke. Tippe eine Länge und drücke Enter, um eine Wand mit genau dieser Länge in Richtung Mauszeiger zu zeichnen. Ein Klick auf die erste Ecke schließt den Raum, Esc hört auf. Ein Klick auf eine Wand fügt dort eine Ecke ein.",
       Rectangle:
         "Ziehe einen rechteckigen Raum auf oder klicke, um Breite und Höhe einzugeben.",
       Door: "Klicke auf eine Wand, um eine Tür einzufügen. Klicke auf die Tür, um ihre Breite zu ändern.",
@@ -358,7 +358,10 @@ export const de: Translation = {
       ["Alt", "Gedrückt halten, um frei zu platzieren."],
       ["Esc", "Bricht das Ziehen ab."],
       ["Strg/Cmd + Z", "Rückgängig. Mit Umschalt: wiederholen."],
-      ["1 bis 8", "Wählt ein Werkzeug."],
+      [
+        "1 bis 8",
+        "Wählt ein Werkzeug. Während du eine Wand zeichnest, geben sie deren Länge ein.",
+      ],
       ["F", "Passt den Plan ins Fenster ein."],
     ],
     settings: "Einstellungen",

@@ -331,7 +331,7 @@ export const en = {
     tools: "Tools",
     toolTexts: {
       Hand: "Drag a corner, wall, door or note to move it, or anywhere else to move the plan. Click a wall or door to type its size, double-click a wall to add a corner. Scroll to zoom.",
-      Wall: "Click where the first wall starts, then corner after corner. Click the first corner to close the room, or press Esc to stop. A click on a wall adds a corner to it.",
+      Wall: "Click where the first wall starts, then corner after corner. Type a length and press Enter to draw a wall towards the cursor with exactly that length. Click the first corner to close the room, or press Esc to stop. A click on a wall adds a corner to it.",
       Rectangle:
         "Drag out a rectangular room, or click to type its width and height.",
       Door: "Click a wall to add a door. Click the door to change its width.",
@@ -351,7 +351,7 @@ export const en = {
       ["Alt", "Hold it to place things freely."],
       ["Esc", "Cancels what you are dragging."],
       ["Ctrl/Cmd + Z", "Undo. With Shift: redo."],
-      ["1 to 8", "Choose a tool."],
+      ["1 to 8", "Choose a tool. While you draw a wall, they set its length."],
       ["F", "Fits the plan into the window."],
     ],
     settings: "Settings",

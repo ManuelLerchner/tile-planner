@@ -71,6 +71,14 @@ export function drawNotes(p5: P5CanvasInstance) {
   InterfaceData.mesh.notes?.forEach((note) => drawNote(p5, note));
 }
 
+/** What was typed for the next wall, next to where that wall starts. */
+export function drawTypedLength(p5: P5CanvasInstance, start: Point) {
+  const { x, y } = toScreenPos(start);
+  p5.push();
+  label(p5, `${InterfaceData.typedLength} cm ⏎`, x, y - 24);
+  p5.pop();
+}
+
 /** A dimension line with its length in cm. */
 export function drawMeasure(p5: P5CanvasInstance, from: Point, to: Point) {
   const [a, b] = [toScreenPos(from), toScreenPos(to)];

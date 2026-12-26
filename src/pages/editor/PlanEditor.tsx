@@ -18,7 +18,7 @@ import { computeCutPlan, tileNeed } from "./TilePlanner/layout/cutPlan";
 import { computeLayout } from "./TilePlanner/layout/layout";
 import { findBestOffset } from "./TilePlanner/layout/optimize";
 import { doorSpans } from "./TilePlanner/layout/doors";
-import { Question, TilePlanner } from "./TilePlanner/TilePlanner";
+import { Question, TilePlanner, typeLength } from "./TilePlanner/TilePlanner";
 import { fitView } from "./TilePlanner/Window/Window";
 import CutPlanPanel from "./layout/CutPlanPanel";
 import EditorLayout from "./layout/EditorLayout";
@@ -32,6 +32,7 @@ import { useShortcuts } from "./useShortcuts";
 const Room3D = lazy(() => import("./Room3D/Room3D"));
 
 const [HAND, WALL] = Tools;
+const LENGTH_KEYS = ["0", ".", ",", "backspace", "enter"];
 
 export default function PlanEditor({
   initialPlan,
@@ -112,10 +113,14 @@ export default function PlanEditor({
             : {
                 "mod+s": flush,
                 ...Object.fromEntries(
-                  Tools.map((tool, i) => [
-                    String(i + 1),
-                    () => chooseTool(tool),
-                  ])
+                  LENGTH_KEYS.map((key) => [key, () => typeLength(key)])
+                ),
+                // While a wall is drawn, digits are its length.
+                ...Object.fromEntries(
+                  Tools.map((tool, i) => {
+                    const key = String(i + 1);
+                    return [key, () => typeLength(key) || chooseTool(tool)];
+                  })
                 ),
               }),
         }

@@ -48,6 +48,7 @@ import {
   drawWallTo,
   splitWall,
   WallID,
+  WallTarget,
 } from "./layout/walls";
 import { dist2d } from "./math/Vector";
 import {
@@ -57,6 +58,7 @@ import {
   drawNote,
   drawNotes,
   drawRectangle,
+  drawTypedLength,
 } from "./sketch/Extras";
 import { drawMarkerHelpLines } from "./sketch/MarkerHelpLines";
 import { drawLengths, drawPolygons } from "./sketch/PolygonDrawer";
@@ -86,6 +88,8 @@ export const InterfaceData = {
   drawLength: 100 as number,
   /** The corner that the next wall starts from. */
   wallStart: undefined as number | undefined,
+  /** Length in cm typed for the wall that is being drawn. */
+  typedLength: "",
   tileOffset: new Vector() as Vector,
   tileDims: new Vector() as Vector,
   tileMode: "Straight" as TileMode,
@@ -136,6 +140,42 @@ function publishPlan() {
     mesh,
     tileOffset: { x: tileOffset.x, y: tileOffset.y },
   });
+}
+
+function drawWall(target: WallTarget) {
+  const { wallStart, mesh } = InterfaceData;
+  const drawn = drawWallTo(wallStart, target, mesh);
+  startWallAt(drawn.start);
+  if (drawn.mesh === mesh) return;
+  setMesh(drawn.mesh);
+  publishPlan();
+}
+
+function startWallAt(corner: number | undefined) {
+  InterfaceData.wallStart = corner;
+  InterfaceData.typedLength = "";
+}
+
+/**
+ * Takes a key for the length of the wall that is being drawn; Enter draws it.
+ *
+ * @returns false if the key means nothing here
+ */
+export function typeLength(key: string, snapping = true): boolean {
+  const { tool, wallStart, typedLength } = InterfaceData;
+  if (tool !== "Wall" || wallStart === undefined) return false;
+  if (key === "enter") {
+    if (!typedLength) return false;
+    const target = wallTarget(snapping);
+    if (target) drawWall(target);
+  } else if (key === "backspace") {
+    if (!typedLength) return false;
+    InterfaceData.typedLength = typedLength.slice(0, -1);
+  } else {
+    const next = typedLength + key.replace(",", ".");
+    if (/^\d{0,5}(\.\d?)?$/.test(next)) InterfaceData.typedLength = next;
+  }
+  return true;
 }
 
 export function TilePlanner(p5: P5CanvasInstance) {
@@ -313,7 +353,7 @@ export function TilePlanner(p5: P5CanvasInstance) {
       const draw = tool === "Measure" ? drawMeasure : drawRectangle;
       draw(p5, stretch.from, stretch.to);
     }
-    if (MouseData.outside) return;
+    if (MouseData.outside && !InterfaceData.typedLength) return;
 
     if (tool === "Wall") {
       const target = wallTarget(snapping());
@@ -353,7 +393,7 @@ export function TilePlanner(p5: P5CanvasInstance) {
       InterfaceData.tileDims = new Vector(dims[0], dims[1]);
     }
     if (InterfaceData.tool !== props.tool) {
-      InterfaceData.wallStart = undefined;
+      startWallAt(undefined);
       stretch = undefined;
     }
     InterfaceData.drawLength = props.drawLength as number;
@@ -382,7 +422,7 @@ export function TilePlanner(p5: P5CanvasInstance) {
   };
 
   p5.setup = () => {
-    InterfaceData.wallStart = undefined;
+    startWallAt(undefined);
     const { width, height } = getWindowSize();
     p5.createCanvas(width, height, p5.P2D);
     canvas().style.touchAction = "none";
@@ -413,12 +453,13 @@ export function TilePlanner(p5: P5CanvasInstance) {
     const start =
       wallStart === undefined ? undefined : cornerOf(wallStart, mesh);
     // Undo may have taken the corner away.
-    if (!start) InterfaceData.wallStart = undefined;
+    if (!start) startWallAt(undefined);
     drawToolPreview();
     if (start) {
       const { x, y } = toScreenPos(start);
       p5.fill(255, 0, 0);
       p5.circle(x, y, 15);
+      if (InterfaceData.typedLength) drawTypedLength(p5, start);
     }
 
     // move via arrow keys
@@ -497,10 +538,7 @@ export function TilePlanner(p5: P5CanvasInstance) {
       }
       case "Wall": {
         const target = wallTarget(snapping());
-        if (!target) return;
-        const drawn = drawWallTo(InterfaceData.wallStart, target, mesh);
-        InterfaceData.wallStart = drawn.start;
-        change(drawn.mesh);
+        if (target) drawWall(target);
         return;
       }
       case "Rectangle": {
@@ -629,7 +667,7 @@ export function TilePlanner(p5: P5CanvasInstance) {
       if (grabbed || stretch) press = undefined;
       cancelGrab();
       stretch = undefined;
-      InterfaceData.wallStart = undefined;
+      startWallAt(undefined);
     }
     if (e.key === "ArrowUp") {
       arrowKeysPressed.up = true;
