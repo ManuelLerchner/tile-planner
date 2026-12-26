@@ -4,6 +4,7 @@ import { useLanguage } from "../../../i18n/LanguageProvider";
 import { fixturesOf } from "../TilePlanner/layout/fixtures";
 import { bounds } from "../TilePlanner/layout/geometry";
 import { Look } from "../Room3D/look";
+import type { RoomView } from "../Room3D/RoomRenderer";
 import RaytracingButton from "../Room3D/RaytracingButton";
 import PhotoSheet from "./PhotoSheet";
 import PrintSheet from "./PrintSheet";
@@ -26,9 +27,14 @@ function previewZoom({ width, height }: { width: number; height: number }) {
 export default function PrintDialog({
   rooms,
   look,
+  view,
   onClose,
   ...content
-}: { look: Look; onClose: () => void } & Omit<
+}: {
+  look: Look;
+  /** The camera of the 3D view; the overview if omitted. */
+  view?: RoomView;
+  onClose: () => void } & Omit<
   ComponentProps<typeof PrintSheet>,
   "sheet"
 >) {
@@ -55,7 +61,8 @@ export default function PrintDialog({
     closedRooms,
     content.layout,
     look,
-    fixtures
+    fixtures,
+    view
   );
 
   const print = useReactToPrint({

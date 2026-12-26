@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { MutableRefObject, useEffect, useRef, useState } from "react";
 import { useLanguage } from "../../../i18n/LanguageProvider";
 import { Point } from "../../../types/Plan";
 import { Fixtures } from "../TilePlanner/layout/fixtures";
@@ -11,7 +11,7 @@ import {
   MATERIALS,
 } from "./look";
 import RaytracingButton from "./RaytracingButton";
-import { DEFAULT_SUN_ANGLE, PHOTO_SAMPLES, RoomRenderer } from "./RoomRenderer";
+import { DEFAULT_SUN_ANGLE, PHOTO_SAMPLES, RoomRenderer, RoomView } from "./RoomRenderer";
 import { RoomScene } from "./roomScene";
 
 const buttonCls =
@@ -26,6 +26,7 @@ export default function Room3D({
   name,
   look,
   setLook,
+  viewRef,
 }: {
   rooms: Point[][];
   fixtures: Fixtures;
@@ -33,6 +34,8 @@ export default function Room3D({
   name: string;
   look: Look;
   setLook: (look: Look) => void;
+  /** Keeps the camera while this view is closed, and for printing. */
+  viewRef: MutableRefObject<RoomView | undefined>;
 }) {
   const { t } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -46,6 +49,8 @@ export default function Room3D({
   useEffect(() => {
     try {
       const renderer = new RoomRenderer(containerRef.current!, {
+        view: viewRef.current,
+        onViewChange: (view) => (viewRef.current = view),
         onPhotoProgress: setSamples,
       });
       rendererRef.current = renderer;
@@ -56,7 +61,7 @@ export default function Room3D({
     } catch {
       setNoWebGL(true);
     }
-  }, []);
+  }, [viewRef]);
 
   useEffect(() => {
     rendererRef.current?.setRoom(

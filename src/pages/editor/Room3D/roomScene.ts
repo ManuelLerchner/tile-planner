@@ -308,12 +308,16 @@ export class RoomScene {
     this.radius = box.getSize(new THREE.Vector3()).length() / 2;
   }
 
+  contains({ x, y, z }: THREE.Vector3): boolean {
+    const plan = { x: x / M, y: -z / M };
+    return (
+      y < WALL_HEIGHT && this.rooms.some((room) => pointInPolygon(plan, room))
+    );
+  }
+
   /** Hides walls that stand between an outside camera and the floor. */
   updateWalls({ position }: THREE.Camera) {
-    const plan = { x: position.x / M, y: -position.z / M };
-    const inside =
-      position.y < WALL_HEIGHT &&
-      this.rooms.some((room) => pointInPolygon(plan, room));
+    const inside = this.contains(position);
     const offset = new THREE.Vector3();
     for (const { mesh, origin, outward } of this.walls) {
       mesh.visible =
