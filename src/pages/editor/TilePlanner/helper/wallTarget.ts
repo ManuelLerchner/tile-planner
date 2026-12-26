@@ -1,11 +1,13 @@
+import { Vertex } from "../../../../types/Drawing";
 import { Point } from "../../../../types/Plan";
 import {
   along,
   distance,
   distanceToSegment,
+  minus,
   SAME_POINT,
 } from "../layout/lines";
-import { snapPoint } from "../layout/snap";
+import { snapDirection, snapPoint } from "../layout/snap";
 import { cornerOf, roomOf, WallID, WallTarget } from "../layout/walls";
 import { InterfaceData } from "../TilePlanner";
 import { MouseData } from "../Window/Mouse";
@@ -34,20 +36,11 @@ function wallAt(point: Point): WallID | undefined {
  * mouse is; only from there on right angles and the like make sense.
  */
 export function wallTarget(snapping: boolean): WallPreview | undefined {
-  const { mesh, wallStart, markerMode, drawLength } = InterfaceData;
+  const { mesh, wallStart, markerMode, drawLength, typedLength } =
+    InterfaceData;
   const { x, y } = MouseData.mouseGamePos;
   const mouse = { x, y };
   const start = wallStart === undefined ? undefined : cornerOf(wallStart, mesh);
-
-  const corner = cornerInReach(MouseData.touch ? undefined : CORNER_REACH);
-  if (corner) {
-    return {
-      point: { x: corner.x, y: corner.y },
-      corner: corner.z,
-      anchors: [],
-      start,
-    };
-  }
 
   const snapped = () =>
     start && snapping
@@ -58,6 +51,44 @@ export function wallTarget(snapping: boolean): WallPreview | undefined {
           SNAP_REACH / pixelsPerCm()
         )
       : undefined;
+
+  const lengthFrom = (from: Vertex, length: number) => {
+    let dir: Point | undefined;
+    if (markerMode === "Ortho") {
+      const heading = Math.atan2(y - from.y, x - from.x);
+      const angle = Math.round(heading / (Math.PI / 4)) * (Math.PI / 4);
+      dir = { x: Math.cos(angle), y: Math.sin(angle) };
+    } else {
+      const to = snapped()?.point ?? mouse;
+      dir = snapDirection(
+        minus(to, from),
+        snapping ? roomOf(from.id, mesh) : undefined
+      );
+    }
+    // The field for the length may be empty.
+    if (!dir || !(length > 0)) return undefined;
+    const point = along({ anchor: from, dir }, length);
+    const reached = mesh.vertices.find((v) => distance(v, point) < SAME_POINT);
+    return {
+      point,
+      corner: reached?.id,
+      wall: reached ? undefined : wallAt(point),
+      anchors: [],
+      start: from,
+    };
+  };
+  // What was typed counts more than what the mouse happens to be on.
+  if (typedLength && start) return lengthFrom(start, parseFloat(typedLength));
+
+  const corner = cornerInReach(MouseData.touch ? undefined : CORNER_REACH);
+  if (corner) {
+    return {
+      point: { x: corner.x, y: corner.y },
+      corner: corner.z,
+      anchors: [],
+      start,
+    };
+  }
 
   // Pointing at a wall means that wall, also when the length is fixed.
   const wall = wallInReach(MouseData.touch ? undefined : WALL_REACH);
@@ -70,22 +101,7 @@ export function wallTarget(snapping: boolean): WallPreview | undefined {
     return { ...onWall, wall: wall.id, start };
   }
 
-  if (markerMode === "Ortho" && start) {
-    // The field for the length may be empty.
-    if (!(drawLength > 0)) return undefined;
-    const heading = Math.atan2(y - start.y, x - start.x);
-    const angle = Math.round(heading / (Math.PI / 4)) * (Math.PI / 4);
-    const dir = { x: Math.cos(angle), y: Math.sin(angle) };
-    const point = along({ anchor: start, dir }, drawLength);
-    const reached = mesh.vertices.find((v) => distance(v, point) < SAME_POINT);
-    return {
-      point,
-      corner: reached?.id,
-      wall: reached ? undefined : wallAt(point),
-      anchors: [],
-      start,
-    };
-  }
+  if (markerMode === "Ortho" && start) return lengthFrom(start, drawLength);
 
   const free = snapped() ?? { point: mouse, anchors: [] };
   return { ...free, wall: wallAt(free.point), start };

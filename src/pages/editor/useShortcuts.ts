@@ -7,9 +7,10 @@ const typesInto = (target: EventTarget | null) =>
 /**
  * Keys by name as in KeyboardEvent.key, in lower case. "mod+" stands for Cmd or
  * Ctrl and "shift+" comes after it.
+ * An action that returns false leaves the key to the browser.
  */
 export function useShortcuts(
-  shortcuts: Record<string, (() => void) | undefined>
+  shortcuts: Record<string, (() => unknown) | undefined>
 ) {
   const latest = useRef(shortcuts);
   latest.current = shortcuts;
@@ -22,9 +23,8 @@ export function useShortcuts(
         (mod && e.shiftKey ? "shift+" : "") +
         e.key.toLowerCase();
       const action = latest.current[name];
-      if (!action) return;
+      if (!action || action() === false) return;
       e.preventDefault();
-      action();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);

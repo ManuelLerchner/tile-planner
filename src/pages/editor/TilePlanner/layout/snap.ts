@@ -33,18 +33,45 @@ const DIAGONALS: Point[] = [
   { x: Math.SQRT1_2, y: -Math.SQRT1_2 },
 ];
 
+/** About 5°. */
+const STRAIGHT_COSINE = 0.996;
+
 /** Lengths snap to this many cm when nothing else sets them. */
 const STEP = 1;
 const toStep = (length: number) => Math.round(length / STEP) * STEP;
 
-function snapLines(mesh: PolygonMesh, neighbors: Point[]): Line[] {
-  const walls = mesh.edges.flatMap(({ startID, endID }): Line[] => {
+const wallLines = (mesh: PolygonMesh): Line[] =>
+  mesh.edges.flatMap(({ startID, endID }) => {
     const [start, end] = [cornerOf(startID, mesh), cornerOf(endID, mesh)];
-    const line = start && end && lineThrough(start, end);
-    return line ? [line] : [];
+    return (start && end && lineThrough(start, end)) ?? [];
   });
-  // Parallel and perpendicular to other walls, for rooms at an angle.
-  const wallDirs = walls.flatMap(({ dir }) => [dir, { x: -dir.y, y: dir.x }]);
+
+/** Parallel and perpendicular to the walls, for rooms at an angle. */
+const wallDirections = (walls: Line[]): Point[] =>
+  walls.flatMap(({ dir }) => [dir, { x: -dir.y, y: dir.x }]);
+
+/** The unit vector of a direction, straightened if it nearly is and may be. */
+export function snapDirection(
+  direction: Point,
+  mesh: PolygonMesh | undefined
+): Point | undefined {
+  const length = Math.hypot(direction.x, direction.y);
+  if (length === 0) return undefined;
+  const unit = { x: direction.x / length, y: direction.y / length };
+  if (!mesh) return unit;
+  const [straight] = [...AXES, ...wallDirections(wallLines(mesh)), ...DIAGONALS]
+    .map((dir) => ({ dir, cosine: dot(dir, unit) }))
+    .filter(({ cosine }) => Math.abs(cosine) >= STRAIGHT_COSINE)
+    .sort((a, b) => Math.abs(b.cosine) - Math.abs(a.cosine));
+  if (!straight) return unit;
+  const sign = Math.sign(straight.cosine);
+  // Adding 0 turns -0 into 0.
+  return { x: sign * straight.dir.x + 0, y: sign * straight.dir.y + 0 };
+}
+
+function snapLines(mesh: PolygonMesh, neighbors: Point[]): Line[] {
+  const walls = wallLines(mesh);
+  const wallDirs = wallDirections(walls);
   const through = (anchors: Point[], dirs: Point[]) =>
     anchors.flatMap((anchor) => dirs.map((dir) => ({ anchor, dir })));
 
