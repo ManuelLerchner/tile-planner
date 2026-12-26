@@ -1,4 +1,4 @@
-import { P5CanvasInstance } from "react-p5-wrapper";
+import type P5 from "p5";
 import { PolygonMesh } from "../../../../types/Drawing";
 import { Point } from "../../../../types/Plan";
 import { moveShape } from "../layout/cutouts";
@@ -32,7 +32,7 @@ export type Handle =
   | { kind: "wall"; wall: WallID }
   | { kind: "cutout"; corners: number[] };
 
-export function handleInReach(p5: P5CanvasInstance): Handle | undefined {
+export function handleInReach(p5: P5): Handle | undefined {
   const note = noteInReach(p5);
   if (note !== undefined) return { kind: "note", index: note };
   const corner = cornerInReach();

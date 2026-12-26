@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { ReactP5Wrapper } from "react-p5-wrapper";
 import HelpModal from "../../components/HelpModal";
 import { useLanguage } from "../../i18n/LanguageProvider";
 import { InteractTool, Tools } from "../../types/InteractMode";
@@ -20,6 +19,7 @@ import { computeCutPlan, tileNeed } from "./TilePlanner/layout/cutPlan";
 import { computeLayout } from "./TilePlanner/layout/layout";
 import { findBestOffset } from "./TilePlanner/layout/optimize";
 import { fixturesOf } from "./TilePlanner/layout/fixtures";
+import Sketch from "./TilePlanner/Sketch";
 import { Question, TilePlanner, typeLength } from "./TilePlanner/TilePlanner";
 import { fitView } from "./TilePlanner/Window/Window";
 import CutPlanPanel from "./layout/CutPlanPanel";
@@ -207,7 +207,7 @@ export default function PlanEditor({
         className="h-full"
         onContextMenu={(e) => e.preventDefault()}
       >
-        <ReactP5Wrapper
+        <Sketch
           sketch={TilePlanner}
           drawLength={drawLength}
           tileDims={plan.tileDims}

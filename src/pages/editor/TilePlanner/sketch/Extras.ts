@@ -1,4 +1,4 @@
-import { P5CanvasInstance } from "react-p5-wrapper";
+import type P5 from "p5";
 import { Note } from "../../../../types/Drawing";
 import { Point } from "../../../../types/Plan";
 import { cutoutsFromMesh } from "../layout/cutouts";
@@ -12,7 +12,7 @@ const NOTE_SIZE = 14;
 /** Pixels between two lines. */
 const HATCH = 10;
 
-function label(p5: P5CanvasInstance, text: string, x: number, y: number) {
+function label(p5: P5, text: string, x: number, y: number) {
   p5.stroke(0);
   p5.strokeWeight(3);
   p5.fill(255);
@@ -21,13 +21,9 @@ function label(p5: P5CanvasInstance, text: string, x: number, y: number) {
   p5.text(text, x, y);
 }
 
-const inCm = (p5: P5CanvasInstance, length: number) => `${p5.round(length, 1)}`;
+const inCm = (p5: P5, length: number) => `${p5.round(length, 1)}`;
 
-export function drawDoor(
-  p5: P5CanvasInstance,
-  { from, to }: DoorSpan,
-  color = DOOR
-) {
+export function drawDoor(p5: P5, { from, to }: DoorSpan, color = DOOR) {
   const [a, b] = [toScreenPos(from), toScreenPos(to)];
   p5.push();
   p5.strokeCap(p5.SQUARE);
@@ -41,7 +37,7 @@ export function drawDoor(
 }
 
 /** The box around the text of a note, centered at its position. */
-export function noteBox(p5: P5CanvasInstance, { text }: Note) {
+export function noteBox(p5: P5, { text }: Note) {
   p5.push();
   p5.textSize(NOTE_SIZE);
   const w = p5.textWidth(text) + 16;
@@ -49,7 +45,7 @@ export function noteBox(p5: P5CanvasInstance, { text }: Note) {
   return { w, h: NOTE_SIZE + 12 };
 }
 
-export function drawNote(p5: P5CanvasInstance, note: Note, marked = false) {
+export function drawNote(p5: P5, note: Note, marked = false) {
   const { x, y } = toScreenPos(note);
   const { w, h } = noteBox(p5, note);
   p5.push();
@@ -67,11 +63,7 @@ export function drawNote(p5: P5CanvasInstance, note: Note, marked = false) {
 }
 
 /** Hatched, like openings in a floor plan. */
-export function drawCutout(
-  p5: P5CanvasInstance,
-  corners: Point[],
-  color?: number[]
-) {
+export function drawCutout(p5: P5, corners: Point[], color?: number[]) {
   const points = corners.map(toScreenPos);
   const xs = points.map(({ x }) => x);
   const ys = points.map(({ y }) => y);
@@ -96,20 +88,20 @@ export function drawCutout(
   p5.pop();
 }
 
-export function drawCutouts(p5: P5CanvasInstance) {
+export function drawCutouts(p5: P5) {
   cutoutsFromMesh(InterfaceData.mesh).forEach((c) => drawCutout(p5, c));
 }
 
-export function drawDoors(p5: P5CanvasInstance) {
+export function drawDoors(p5: P5) {
   doorSpans(InterfaceData.mesh).forEach((span) => drawDoor(p5, span));
 }
 
-export function drawNotes(p5: P5CanvasInstance) {
+export function drawNotes(p5: P5) {
   InterfaceData.mesh.notes?.forEach((note) => drawNote(p5, note));
 }
 
 /** What was typed for the next wall, next to where that wall starts. */
-export function drawTypedLength(p5: P5CanvasInstance, start: Point) {
+export function drawTypedLength(p5: P5, start: Point) {
   const { x, y } = toScreenPos(start);
   p5.push();
   label(p5, `${InterfaceData.typedLength} cm ⏎`, x, y - 24);
@@ -117,7 +109,7 @@ export function drawTypedLength(p5: P5CanvasInstance, start: Point) {
 }
 
 /** A dimension line with its length in cm. */
-export function drawMeasure(p5: P5CanvasInstance, from: Point, to: Point) {
+export function drawMeasure(p5: P5, from: Point, to: Point) {
   const [a, b] = [toScreenPos(from), toScreenPos(to)];
   const length = Math.hypot(b.x - a.x, b.y - a.y);
   p5.push();
@@ -142,7 +134,7 @@ export function drawMeasure(p5: P5CanvasInstance, from: Point, to: Point) {
   p5.pop();
 }
 
-export function drawRectangle(p5: P5CanvasInstance, from: Point, to: Point) {
+export function drawRectangle(p5: P5, from: Point, to: Point) {
   const [a, b] = [toScreenPos(from), toScreenPos(to)];
   p5.push();
   p5.rectMode(p5.CORNERS);

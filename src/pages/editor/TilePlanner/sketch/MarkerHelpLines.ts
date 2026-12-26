@@ -1,4 +1,4 @@
-import { P5CanvasInstance } from "react-p5-wrapper";
+import type P5 from "p5";
 import { Point } from "../../../../types/Plan";
 import { WallPreview } from "../helper/wallTarget";
 import { distance, distanceToSegment } from "../layout/lines";
@@ -9,7 +9,7 @@ import { drawGuides } from "./SnapGuides";
 
 /** Shows the corner and the wall that a click would add. */
 export function drawMarkerHelpLines(
-  p5: P5CanvasInstance,
+  p5: P5,
   { point, anchors, start, corner, wall }: WallPreview
 ) {
   const pos = toScreenPos(point);

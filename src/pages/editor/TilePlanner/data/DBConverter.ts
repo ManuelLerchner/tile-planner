@@ -1,4 +1,4 @@
-import { Vector } from "p5";
+import { Vector } from "../math/Vector";
 import { PolygonMesh } from "../../../../types/Drawing";
 import { calculateConnectedComponents } from "../math/graph";
 import { getAreaOfPolygon } from "../math/area";

@@ -1,4 +1,4 @@
-import { Vector } from "p5";
+import { Vector } from "../math/Vector";
 import { Point } from "../../../../types/Plan";
 import { WindowData } from "./Window";
 

@@ -1,4 +1,4 @@
-import { P5CanvasInstance } from "react-p5-wrapper";
+import type P5 from "p5";
 import { Point } from "../../../../types/Plan";
 import { cornerOf, neighborsOf } from "../layout/walls";
 import { InterfaceData } from "../TilePlanner";
@@ -8,11 +8,7 @@ const GUIDE = [232, 121, 249];
 const MARK_SIZE = 14;
 
 /** Lines from what a point was snapped to. */
-export function drawGuides(
-  p5: P5CanvasInstance,
-  point: Point,
-  anchors: Point[]
-) {
+export function drawGuides(p5: P5, point: Point, anchors: Point[]) {
   const pos = toScreenPos(point);
   p5.push();
   p5.stroke(GUIDE);
@@ -25,7 +21,7 @@ export function drawGuides(
 }
 
 /** Small squares in the right angles at these corners and the ones next to them. */
-export function drawRightAngles(p5: P5CanvasInstance, ids: number[]) {
+export function drawRightAngles(p5: P5, ids: number[]) {
   const { mesh } = InterfaceData;
   const affected = new Set(
     ids.flatMap((id) => [id, ...neighborsOf(id, mesh).map((n) => n.id)])

@@ -1,5 +1,5 @@
-import { Vector } from "p5";
-import { P5CanvasInstance } from "react-p5-wrapper";
+import { Vector } from "../math/Vector";
+import type P5 from "p5";
 import { toGamePos } from "./UnitConverter";
 import { WindowData } from "./Window";
 
@@ -13,7 +13,7 @@ export const MouseData = {
   outside: true,
 };
 
-export function updateMousePos(p5: P5CanvasInstance, e: MouseEvent) {
+export function updateMousePos(p5: P5, e: MouseEvent) {
   MouseData.touch = false;
   setMousePos(p5.mouseX, p5.mouseY);
 }
